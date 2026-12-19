@@ -1,0 +1,8 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "functions": {
+    "api/generate.js": { "maxDuration": 60 },
+    "api/session.js": { "maxDuration": 15 }
+  }
+}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avatar Tutor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="app">
+    <section class="left">
+      <header class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Avatar Tutor</h1>
+          <p>Talk to Ada. Ask her to teach you anything.</p>
+        </div>
+      </header>
+
+      <div id="stage" class="stage" data-speaking="false">
+        <video id="avatar-video" autoplay playsinline muted></video>
+        <audio id="avatar-audio" autoplay></audio>
+        <div class="placeholder">
+          <div class="orb"></div>
+          <p>Press <b>Start lesson</b> and allow the microphone.</p>
+        </div>
+        <div class="hud">
+          <span id="status" class="status" data-mode="idle">Ready</span>
+          <span id="timer" class="timer"></span>
+        </div>
+        <div class="captions">
+          <p id="you-said" class="you"></p>
+          <p id="caption" class="caption"></p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="start-btn" class="primary">Start lesson</button>
+        <button id="mic-btn" disabled>Mute mic</button>
+        <button id="stop-btn" class="danger" disabled>End</button>
+      </div>
+
+      <form id="ask-form" class="ask">
+        <input id="ask-input" placeholder="Or type a question…" autocomplete="off" disabled>
+        <button type="submit">Send</button>
+      </form>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <p class="tip">Tip: use headphones so Ada doesn't hear herself and stop talking.</p>
+    </section>
+
+    <section class="right">
+      <header class="board-head">
+        <h2>Board</h2>
+        <button id="clear-btn" class="mini">Clear</button>
+      </header>
+      <div id="board" class="board">
+        <div id="board-empty" class="board-empty">
+          <p>Notes, code and animations Ada makes will appear here.</p>
+          <p class="try">Try: <i>"Teach me how bubble sort works, and show me an animation."</i></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

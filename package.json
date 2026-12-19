@@ -1,0 +1,29 @@
+{
+  "name": "avatar-tutor",
+  "version": "1.0.0",
+  "description": "Talking AI tutor avatar: Keyframe Labs + OpenAI Realtime (mini) with on-screen notes, code and animations",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --format=esm --minify --outfile=public/app.js && esbuild src/styles.css --bundle --minify --outfile=public/styles.css",
+    "start": "node server.js",
+    "dev": "npm run build && node server.js"
+  },
+  "dependencies": {
+    "@keyframelabs/elements": "^0.7.0",
+    "@keyframelabs/sdk": "^0.3.0",
+    "dompurify": "^3.5.1",
+    "highlight.js": "^11.13.0",
+    "marked": "^15.0.12",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}
