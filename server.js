@@ -7,14 +7,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import session from './api/session.js';
 import generate from './api/generate.js';
+import whiteboard from './api/whiteboard.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 loadEnv(path.join(root, '.env'));
 // Loaded after .env so the relay sees your settings.
 const { attachLiveRelay } = await import('./lib/live-relay.js');
 
-const routes = { '/api/session': session, '/api/generate': generate };
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.map': 'application/json' };
+const routes = { '/api/session': session, '/api/generate': generate, '/api/whiteboard': whiteboard };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.map': 'application/json', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');

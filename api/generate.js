@@ -13,7 +13,7 @@ and runnable. No more than about 60 lines.`,
 Reply with ONE complete HTML document in a \`\`\`html fenced block and nothing else.
 Rules:
 - It is shown in an iframe about 720x460 px; make it fill 100% width and height and scale to fit.
-- Dark background #0d1117, text #e6edf3, accent colours #7c5cff, #2ee6a6, #ffb547.
+- Light theme: white background #ffffff, text #1f2430, accent colours #4f46e5, #10b981, #f59e0b.
 - Plain JavaScript, CSS and SVG or <canvas>. You may load libraries only from
   https://cdnjs.cloudflare.com or https://cdn.jsdelivr.net (for example GSAP).
 - Start playing on load, loop or end on a clear final frame, and include a small Replay button.
@@ -24,7 +24,7 @@ Rules:
 Reply with ONE complete HTML document in a \`\`\`html fenced block and nothing else.
 Rules:
 - Shown in an iframe about 720x460 px; fill 100% width and height and scale to fit (use inline SVG with a viewBox).
-- Dark background #0d1117, text #e6edf3, accent colours #7c5cff, #2ee6a6, #ffb547.
+- Light theme: white background #ffffff, text #1f2430, accent colours #4f46e5, #10b981, #f59e0b.
 - A short title at the top, readable labels, no clutter.
 - No external images, fonts, scripts from other sites, alert() or network requests.`,
 };
@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     }
     let html = block.body;
     if (!/<html|<body|<svg|<canvas|<div/i.test(html)) return send(res, 502, { error: 'Generator did not return HTML.' });
-    if (!/<html/i.test(html)) html = `<!DOCTYPE html><html><body style="margin:0;background:#0d1117">${html}</body></html>`;
+    if (!/<html/i.test(html)) html = `<!DOCTYPE html><html><body style="margin:0;background:#ffffff">${html}</body></html>`;
     return send(res, 200, { kind, html, model });
   } catch (err) {
     return send(res, 500, { error: `Generator error: ${err.message}` });

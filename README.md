@@ -40,6 +40,13 @@ Browser mic ──► OpenAI Realtime (gpt-realtime-mini, WebSocket)
 - `lib/tutor-prompt.js` – Ada's personality and teaching rules. Edit this to change how she teaches. GPT-Live uses
   `LIVE_INSTRUCTIONS` (how Ada talks, when to use the board) and `LIVE_BACKEND_INSTRUCTIONS` (how the board is filled).
 - `lib/tools.js` – the board tools.
+- `src/whiteboard.js` – the whiteboard: draws write / line / rect / ellipse / path / erase operations on a
+  1600 × 900 board as animated handwriting.
+- `api/whiteboard.js` + `lib/whiteboard-prompt.js` – plans a whiteboard lesson (`OPENAI_BOARD_MODEL`, default
+  `gpt-6-luna`) and streams it step by step, so drawing starts within seconds.
+- `src/ada-bubble.js` – the round Ada video bubble you can drag anywhere; it remembers where you left it.
+
+The whiteboard protocol comes from [whiteboard-ai-tutor](https://github.com/molly554/whiteboard-ai-tutor) (MIT).
 
 Generated animations run inside a sandboxed iframe (scripts only, no access to the page).
 
