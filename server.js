@@ -5,6 +5,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import plan from './api/plan.js';
+import {checkAccess} from './lib/access.js';
 import session from './api/session.js';
 import generate from './api/generate.js';
 import whiteboard from './api/whiteboard.js';
@@ -14,7 +16,7 @@ loadEnv(path.join(root, '.env'));
 // Loaded after .env so the relay sees your settings.
 const { attachLiveRelay } = await import('./lib/live-relay.js');
 
-const routes = { '/api/session': session, '/api/generate': generate, '/api/whiteboard': whiteboard };
+const routes = { '/api/plan': plan, '/api/access': (req,res)=>{ if(checkAccess(req,res))res.end('{}') }, '/api/session': session, '/api/generate': generate, '/api/whiteboard': whiteboard };
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.map': 'application/json', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 
 const server = http.createServer(async (req, res) => {
@@ -22,7 +24,11 @@ const server = http.createServer(async (req, res) => {
   const route = routes[url.pathname];
   if (route) {
     let raw = '';
-    for await (const chunk of req) raw += chunk;
+    req.setEncoding('utf8');
+    for await (const chunk of req) {
+      raw += chunk;
+      if (raw.length > 512000) { res.writeHead(413); return res.end(); }
+    }
     try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
     return route(req, res);
   }
