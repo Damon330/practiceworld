@@ -8,59 +8,66 @@ import { LiveTutorAgent } from './live-agent.js';
 import { Whiteboard } from './whiteboard.js';
 import { makeDraggable } from './ada-bubble.js';
 
-const $ = (id) => document.getElementById(id);
+import { init, plan, home } from './library.js';
+import { lessonText } from './material.js';
+import { save } from './storage.js';
+import { showReview } from './review.js';
+import { Lesson } from './lesson.js';
+import { $, escapeHtml, icon, icons, post, api, showError, accessCode } from './ui.js';
 const ui = {
-  app: $('app'), ada: $('ada'), video: $('avatar-video'), audio: $('avatar-audio'),
-  start: $('start-btn'), stop: $('stop-btn'), mic: $('mic-btn'),
-  status: $('status'), timer: $('timer'), caption: $('caption'), you: $('you-said'),
+  app: $('app'),
+  ada: $('ada'),
+  video: $('avatar-video'),
+  audio: $('avatar-audio'),
+  start: $('start-btn'),
+  stop: $('stop-btn'),
+  mic: $('mic-btn'),
+  status: $('status'),
+  timer: $('timer'),
+  caption: $('caption'),
+  you: $('you-said'),
   lessonTitle: $('lesson-title'),
-  wb: $('whiteboard'), boardEmpty: $('board-empty'), boardLoading: $('board-loading'), boardLoadingText: $('board-loading-text'), boardClear: $('board-clear'),
-  steps: $('steps'), stepCount: $('step-count'), stepTitle: $('step-title'), stepDots: $('step-dots'),
-  panel: $('panel'), panelBtn: $('panel-btn'), panelClose: $('panel-close'), panelCount: $('panel-count'),
-  board: $('board'), cardsEmpty: $('board-empty-cards'), clear: $('clear-btn'),
-  form: $('ask-form'), input: $('ask-input'), error: $('error'),
+  wb: $('whiteboard'),
+  boardEmpty: $('board-empty'),
+  boardLoading: $('board-loading'),
+  boardLoadingText: $('board-loading-text'),
+  boardClear: $('board-clear'),
+  steps: $('steps'),
+  stepCount: $('step-count'),
+  stepTitle: $('step-title'),
+  stepDots: $('step-dots'),
+  panel: $('panel'),
+  panelBtn: $('panel-btn'),
+  panelClose: $('panel-close'),
+  panelCount: $('panel-count'),
+  board: $('board'),
+  cardsEmpty: $('board-empty-cards'),
+  clear: $('clear-btn'),
+  error: $('error'),
 };
 
-let client = null, agent = null, mic = null, unbind = null;
-let muted = false, startedAt = 0, tick = null, starting = false;
+let client = null,
+  agent = null,
+  mic = null,
+  unbind = null;
+let muted = false,
+  startedAt = 0,
+  tick = null,
+  starting = false;
 const history = []; // recent conversation lines, sent as context to the generators
 
 const whiteboard = new Whiteboard(ui.wb);
 makeDraggable(ui.ada);
-
-// ---------- Server calls (with the optional access code) ----------
-let accessCode = sessionStorage.getItem('accessCode') || '';
-function askCode(attempt) {
-  const code = prompt(attempt ? 'That code was wrong. Enter the access code:' : 'Enter the access code to use the tutor:');
-  if (code === null) throw new Error('An access code is needed to use the tutor.');
-  accessCode = code.trim();
-  sessionStorage.setItem('accessCode', accessCode);
-}
-async function post(path, body, signal) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const r = await fetch(path, {
-      method: 'POST', signal,
-      headers: { 'Content-Type': 'application/json', 'X-Access-Code': accessCode },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (r.status !== 401) return r;
-    const data = await r.clone().json().catch(() => ({}));
-    if (data.error !== 'access_code') return r;
-    askCode(attempt);
-  }
-  throw new Error('Wrong access code.');
-}
-async function api(path, body) {
-  const r = await post(path, body);
-  return { r, data: await r.json().catch(() => ({})) };
-}
 
 // ---------- Side panel: notes, code, animations ----------
 let unseen = 0;
 function setPanel(open) {
   ui.app.dataset.panel = open ? 'open' : 'closed';
   ui.panelBtn.setAttribute('aria-expanded', String(open));
-  if (open) { unseen = 0; ui.panelCount.hidden = true; }
+  if (open) {
+    unseen = 0;
+    ui.panelCount.hidden = true;
+  }
 }
 function addCard(kind, title) {
   ui.cardsEmpty.hidden = true;
@@ -71,9 +78,12 @@ function addCard(kind, title) {
   ui.board.appendChild(card);
   if (ui.app.dataset.panel !== 'open') {
     if (innerWidth > 900) setPanel(true);
-    else { ui.panelCount.textContent = String(++unseen); ui.panelCount.hidden = false; }
+    else {
+      ui.panelCount.textContent = String(++unseen);
+      ui.panelCount.hidden = false;
+    }
   }
-  requestAnimationFrame(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  requestAnimationFrame(() => card.scrollIntoView({ behavior: 'auto', block: 'start' }));
   return card;
 }
 
@@ -108,7 +118,9 @@ function showFrame(card, html) {
   frame.setAttribute('title', card.querySelector('h3').textContent);
   frame.srcdoc = html;
   body.appendChild(frame);
-  addAction(card, 'Replay', () => { frame.srcdoc = html; });
+  addAction(card, 'Replay', () => {
+    frame.srcdoc = html;
+  });
   addAction(card, 'Full screen', () => body.requestFullscreen?.());
 }
 
@@ -122,22 +134,33 @@ function addAction(card, label, fn) {
 }
 
 async function createVisual({ kind, title, request }) {
+  const owner = agent;
   const card = addCard(kind, title);
   card.classList.add('pending');
-  card.querySelector('.body').innerHTML = `<div class="making"><span class="spinner"></span>Making the ${kind}…</div>`;
+  card.querySelector('.body').innerHTML =
+    `<div class="making"><span class="spinner"></span>Making the ${kind}…</div>`;
   try {
     const { r, data } = await api('/api/generate', { kind, request, context: history.slice(-8).join('\n') });
+    if (owner !== agent || !card.isConnected) return;
     if (!r.ok) throw new Error(data.error || data.message || `HTTP ${r.status}`);
     card.classList.remove('pending');
     if (kind === 'code') showCode(card, data);
     else showFrame(card, data.html);
-    requestAnimationFrame(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-    agent?.notify(`The ${kind} "${title}" is now in the side panel. Briefly point the learner to it and explain what to notice.`, true);
+    requestAnimationFrame(() => card.scrollIntoView({ behavior: 'auto', block: 'start' }));
+    agent?.notify(
+      `The ${kind} "${title}" is now in the side panel. Briefly point the learner to it and explain what to notice.`,
+      true,
+    );
   } catch (err) {
+    if (owner !== agent || !card.isConnected) return;
     card.classList.remove('pending');
     card.classList.add('failed');
-    card.querySelector('.body').innerHTML = `<div class="making">Couldn't make this: ${escapeHtml(err.message)}</div>`;
-    agent?.notify(`Making the ${kind} "${title}" failed (${err.message}). Apologise briefly and explain it in words instead.`, true);
+    card.querySelector('.body').innerHTML =
+      `<div class="making">Couldn't make this: ${escapeHtml(err.message)}</div>`;
+    agent?.notify(
+      `Making the ${kind} "${title}" failed (${err.message}). Apologise briefly and explain it in words instead.`,
+      true,
+    );
   }
 }
 
@@ -149,8 +172,6 @@ function clearCards() {
 // ---------- Whiteboard lessons ----------
 // A lesson is planned on the server (gpt-6-luna) and streamed step by step. Each
 // step is drawn while Ada says it in her own words; the next step waits for her.
-let lessonRun = 0, lessonAbort = null;
-
 function boardShown(on) {
   ui.boardEmpty.hidden = on;
   ui.boardClear.hidden = !on;
@@ -158,294 +179,397 @@ function boardShown(on) {
 
 function renderSteps(current, known, done) {
   ui.steps.hidden = known === 0;
-  ui.stepDots.replaceChildren(...Array.from({ length: known }, (_, i) => {
-    const d = document.createElement('i');
-    if (i < current) d.className = 'done';
-    if (i === current) d.className = 'now';
-    return d;
-  }));
+  ui.stepDots.replaceChildren(
+    ...Array.from({ length: known }, (_, i) => {
+      const d = document.createElement('i');
+      if (i < current) d.className = 'done';
+      if (i === current) d.className = 'now';
+      return d;
+    }),
+  );
   ui.stepCount.textContent = current >= 0 ? `Step ${current + 1}${done ? ` of ${known}` : ''}` : '';
 }
 
-function stopLesson() {
-  lessonRun++;
-  lessonAbort?.abort();
-  lessonAbort = null;
-  ui.boardLoading.hidden = true;
+function complete() {
+  showReview(course, lesson, enter, back);
 }
 
+let listening = false,
+  course,
+  lesson = {},
+  active,
+  connection,
+  paused = false,
+  limit,
+  pendingTopic;
+function setStatus(text, mode = 'idle') {
+  ui.status.querySelector('b').textContent = text;
+  ui.status.dataset.mode = mode;
+}
+function loading(text) {
+  ui.boardLoadingText.textContent = text;
+  ui.boardLoading.hidden = !text;
+}
+function persist() {
+  if (!course) return;
+  course.updated = Date.now();
+  return save(course).catch(() => showError('Could not save progress. Check available browser storage.'));
+}
 function clearWhiteboard() {
-  stopLesson();
   whiteboard.clear();
-  boardShown(false);
-  ui.steps.hidden = true;
-  ui.lessonTitle.textContent = 'Your personal tutor, Ada';
+  ui.boardClear.hidden = true;
 }
-
-/** Wait until Ada has spoken (a turn started and ended), with sensible time limits. */
-function waitForAda(run, { startWithin = 7000, max = 30000 } = {}) {
-  if (!agent) return new Promise((r) => setTimeout(r, 0));
-  return new Promise((resolve) => {
-    let spoke = false;
-    const done = () => { clearTimeout(t1); clearTimeout(t2); clearInterval(poll); agent?.off('turnStart', onStart); agent?.off('turnEnd', onEnd); resolve(); };
-    const onStart = () => { spoke = true; clearTimeout(t1); };
-    const onEnd = () => { if (spoke) done(); };
-    agent.on('turnStart', onStart);
-    agent.on('turnEnd', onEnd);
-    const t1 = setTimeout(() => { if (!spoke) done(); }, startWithin);
-    const t2 = setTimeout(done, max);
-    const poll = setInterval(() => { if (run !== lessonRun || !agent) done(); }, 250);
-  });
-}
-
-async function teachOnWhiteboard(topic, { context } = {}) {
-  stopLesson();
-  const run = lessonRun;
-  const abort = new AbortController();
-  lessonAbort = abort;
-  whiteboard.clear();
+function teachOnWhiteboard(topic, { context = '' } = {}) {
+  if (active) return;
   boardShown(true);
-  ui.boardLoadingText.textContent = 'Ada is planning the lesson…';
-  ui.boardLoading.hidden = false;
-  renderSteps(-1, 0, false);
-
-  const queue = [];
-  let finished = false, failed = null, wake = null;
-  const notifyQueue = () => { wake?.(); wake = null; };
-
-  // Producer: read the NDJSON stream into the queue.
-  (async () => {
-    try {
-      const r = await post('/api/whiteboard', { topic, context: context || history.slice(-8).join('\n') }, abort.signal);
-      if (!r.ok || !r.body) {
-        const data = await r.json().catch(() => ({}));
-        throw new Error(data.error || data.message || `HTTP ${r.status}`);
-      }
-      const reader = r.body.getReader();
-      const dec = new TextDecoder();
-      let buf = '';
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        let i;
-        while ((i = buf.indexOf('\n')) >= 0) {
-          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-          if (!line) continue;
-          let msg; try { msg = JSON.parse(line); } catch { continue; }
-          if (run !== lessonRun) return;
-          if (msg.type === 'title') ui.lessonTitle.textContent = msg.title;
-          else if (msg.type === 'step') { queue.push(msg); notifyQueue(); }
-          else if (msg.type === 'error') failed = msg.error;
-        }
-      }
-    } catch (err) {
-      if (err.name !== 'AbortError') failed = err.message;
-    }
-    finished = true;
-    notifyQueue();
-  })();
-
-  // Consumer: play steps in order.
-  let index = 0;
-  for (;;) {
-    if (run !== lessonRun) return;
-    if (index >= queue.length) {
-      if (finished) break;
-      if (index > 0) { ui.boardLoadingText.textContent = 'Preparing the next step…'; ui.boardLoading.hidden = false; }
-      await new Promise((r) => { wake = r; });
-      continue;
-    }
-    ui.boardLoading.hidden = true;
-    const step = queue[index];
-    renderSteps(index, Math.max(queue.length, index + 1), finished);
-    ui.stepTitle.textContent = step.title;
-    if (agent) {
-      agent.notify(`Board step ${index + 1}: "${step.title}". ${step.say}\nSay this to the learner now, in your own words, in 1-2 short sentences, while it is drawn. Do not add anything else.`, true);
-    } else {
-      ui.caption.textContent = step.say; // no live session (testing): show the narration
-    }
-    const drawing = whiteboard.playOps(step.ops);
-    const speaking = agent ? waitForAda(run) : new Promise((r) => setTimeout(r, Math.max(1500, step.say.length * 45)));
-    await Promise.all([drawing, speaking]);
-    if (run !== lessonRun) return;
-    index++;
-    await new Promise((r) => setTimeout(r, 350));
+  if (!lesson.session) lesson.session = { topic, steps: [], index: 0, finished: false };
+  persist();
+  agent?.notify(
+    'You are teaching ' +
+      topic +
+      '. Follow the Board step messages. Wait for Follow-up messages when interrupted.',
+  );
+  active = new Lesson({
+    agent,
+    board: whiteboard,
+    session: lesson.session,
+    context,
+    update: persist,
+    loading,
+    title: (title) => (ui.lessonTitle.textContent = title),
+    step: (i, length, finished, title) => {
+      renderSteps(i, length, finished);
+      ui.stepTitle.textContent = title;
+      ui.boardClear.hidden = false;
+      if (active.checking) setStatus('Answer aloud', 'live');
+    },
+    caption: (text) => (ui.caption.textContent = text),
+    complete: (result) => {
+      lesson.result = result;
+      persist();
+      stop();
+      complete();
+    },
+    fail: (message) => stop(message),
+  });
+  if (paused) active.pause(true);
+  return active.run();
+}
+function handleTool(name, args) {
+  if (name === 'teach_on_whiteboard') {
+    if (!args.topic) return { error: 'Topic required' };
+    if (active || course)
+      return { ok: true, status: 'A lesson is underway. Wait for the next board message.' };
+    clearTimeout(pendingTopic);
+    const first = listening;
+    teachOnWhiteboard(String(args.topic), { context: history.slice(-8).join('\n') });
+    active.skipInitial = first;
+    return { ok: true, status: 'Preparing the lesson. Wait for board steps.' };
   }
-
-  ui.boardLoading.hidden = true;
-  if (failed && index === 0) {
-    boardShown(!whiteboard.isEmpty);
-    showError(`Couldn't draw the lesson: ${failed}`);
-    agent?.notify(`The whiteboard lesson failed (${failed}). Apologise briefly and explain it in words instead.`, true);
+  if (name === 'write_on_board') writeNote(args);
+  else if (name === 'create_visual' && ['code', 'animation', 'diagram'].includes(args.kind))
+    createVisual(args);
+  else if (name === 'clear_board') {
+    if (!active) clearWhiteboard();
+  } else return { error: 'Unknown tool' };
+  return { ok: true };
+}
+function transcript({ role, text }) {
+  if (role === 'user') {
+    if (active) active.listening(false);
+    listening = false;
+  }
+  if (!text || paused) return;
+  history.push((role === 'user' ? 'Learner: ' : 'Tutor: ') + text);
+  if (history.length > 40) history.shift();
+  if (role !== 'user') {
+    ui.caption.textContent = text;
+    if (active?.presenting && !active.interrupted) {
+      const step = lesson.session.steps[lesson.session.index];
+      if (step) step.caption = text;
+    }
     return;
   }
-  renderSteps(index - 1, index, true);
-  ui.stepCount.textContent = `Done · ${index} steps`;
-  if (lessonAbort === abort) lessonAbort = null;
-}
-
-// Called by the agent for every tool call except set_emotion.
-// It must answer quickly, so slow work runs in the background.
-function handleTool(name, args) {
-  switch (name) {
-    case 'teach_on_whiteboard':
-      if (!args.topic) return { error: 'topic is required' };
-      teachOnWhiteboard(String(args.topic));
-      return { ok: true, status: 'The whiteboard lesson is being planned. Its steps will arrive as "Board step" messages. Say one short line now, such as "Let me draw this for you."' };
-    case 'write_on_board': writeNote(args); return { ok: true, shown: 'in the side panel' };
-    case 'create_visual':
-      if (!['code', 'animation', 'diagram'].includes(args.kind)) return { error: 'kind must be code, animation or diagram' };
-      createVisual(args);
-      return { ok: true, status: 'Being made now. It appears in the side panel in a few seconds; keep talking meanwhile.' };
-    case 'clear_board': clearWhiteboard(); return { ok: true };
-    default: return { error: `Unknown tool ${name}` };
+  ui.you.textContent = 'You: ' + text;
+  if (active) {
+    if (active.skipInitial) {
+      active.skipInitial = false;
+      return;
+    }
+    active.input(text);
+  } else if (!course) {
+    clearTimeout(pendingTopic);
+    if (!/^(hi|hello|hey|thanks|thank you|yes|ok)[.!? ]*$/i.test(text)) {
+      pendingTopic = setTimeout(() => {
+        if (!active && agent) teachOnWhiteboard(text);
+      }, 3000);
+    }
   }
 }
-
-// ---------- Session ----------
+function controls() {
+  ui.mic.classList.toggle('off', muted);
+  ui.mic.setAttribute('aria-label', muted ? 'Unmute microphone' : 'Mute microphone');
+  ui.mic.title = ui.mic.getAttribute('aria-label');
+  ui.mic.innerHTML = icon(muted ? 'mic-off' : 'mic');
+  ui.mic.disabled = paused || !agent;
+  $('pause').innerHTML = paused ? icon('play') + 'Resume' : icon('pause') + 'Pause';
+  $('pause').disabled = !agent;
+  ui.audio.muted = paused;
+  icons();
+}
+function showIntro(reason) {
+  boardShown(false);
+  ui.steps.hidden = true;
+  loading('');
+  ui.caption.textContent = ui.you.textContent = '';
+  $('intro').textContent = reason ? 'Let’s pick this up' : 'Hi, I’m Ada!';
+  $('welcome').textContent = reason || lesson.title || 'What shall we learn?';
+  $('hint').textContent = lesson.session
+    ? 'Continue from step ' +
+      (lesson.session.index + 1) +
+      ' · ' +
+      (lesson.session.title || lesson.title || lesson.session.topic)
+    : lesson.goal || (course ? 'Start when you’re ready.' : 'Start the lesson and tell me a topic out loud.');
+  ui.start.innerHTML = icon('mic') + (lesson.session ? 'Continue lesson' : 'Start lesson');
+  $('mic-tip').textContent = 'Allow microphone access when prompted.';
+  ui.start.hidden = false;
+  ui.start.disabled = false;
+  ui.stop.hidden = true;
+  ui.timer.hidden = true;
+  setStatus('Ready');
+  controls();
+}
+function enter(c, l) {
+  course = c;
+  lesson = l || {};
+  if (lesson.result) return complete();
+  $('pages').hidden = true;
+  ui.app.hidden = false;
+  scrollTo(0, 0);
+  history.length = 0;
+  clearCards();
+  setPanel(false);
+  unseen = 0;
+  ui.panelCount.hidden = true;
+  $('crumb').textContent = c ? c.title + ' · Lesson ' + (c.lessons.indexOf(l) + 1) : 'Avatar Tutor';
+  ui.lessonTitle.textContent = l?.title || 'Quick lesson';
+  showIntro();
+}
+function stop(reason) {
+  connection?.abort();
+  connection = null;
+  starting = false;
+  clearInterval(tick);
+  clearTimeout(pendingTopic);
+  active?.stop();
+  active = null;
+  whiteboard.clear();
+  const old = client;
+  client = null;
+  try {
+    unbind?.();
+  } catch {}
+  try {
+    mic?.stop();
+  } catch {}
+  try {
+    agent?.close();
+  } catch {}
+  agent = mic = unbind = null;
+  old?.close().catch(() => {});
+  ui.video.srcObject = ui.audio.srcObject = null;
+  ui.ada.dataset.live = ui.ada.dataset.speaking = 'false';
+  listening = paused = muted = false;
+  setPanel(false);
+  if (lesson) showIntro(reason);
+}
+function timer() {
+  const seconds = Math.max(0, Math.ceil((startedAt + limit - Date.now()) / 1000));
+  ui.timer.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') + ' left';
+  if (!seconds) stop('Session time is up');
+}
 async function start() {
   if (starting || client) return;
   starting = true;
-  hideError();
-  setStatus('Connecting…', 'busy');
+  connection = new AbortController();
+  const { signal } = connection;
+  ui.error.hidden = true;
   ui.start.disabled = true;
+  ui.stop.hidden = false;
+  ui.stop.textContent = 'Cancel';
+  const info = (msg) => {
+    ui.start.textContent = msg;
+    setStatus(msg, 'busy');
+  };
+  let slow, timeout;
   try {
-    const { r, data: s } = await api('/api/session');
-    if (!r.ok) throw new Error(s.error || s.message || `HTTP ${r.status}`);
-
+    info('Getting ready…');
+    const access = await post('/api/access', {}, signal);
+    if (!access.ok) throw Error('Cannot unlock lessons. Please retry.');
+    signal.throwIfAborted();
+    info('Allow microphone');
+    const input = await startMicrophone((pcm) => {
+      if (signal.aborted) return;
+      if (!muted && !paused) agent?.sendAudio(pcm);
+      else if (agent?.continuousAudio) agent.sendAudio(new Uint8Array(pcm.length));
+    });
+    if (signal.aborted) {
+      input.stop();
+      return;
+    }
+    mic = input;
+    info('Connecting…');
+    $('mic-tip').textContent = 'Getting Ada’s video and voice ready. This can take up to 30 seconds.';
+    slow = setTimeout(() => {
+      if (!signal.aborted)
+        $('mic-tip').textContent =
+          'Still connecting. You can cancel and try again if your connection is slow.';
+    }, 15000);
+    timeout = setTimeout(() => {
+      if (!signal.aborted) stop('Connection timed out');
+    }, 90000);
+    const { r, data: s } = await api('/api/session', {}, signal);
+    signal.throwIfAborted();
+    if (!r.ok)
+      throw Error(
+        r.status === 500
+          ? 'Live lessons are unavailable on this server.'
+          : 'Ada couldn’t connect. Check for another active lesson or try again later.',
+      );
+    limit = Math.min(Number(s.maxMinutes) || 10, 5) * 60000;
+    startedAt = Date.now();
     client = createClient({
       serverUrl: s.sessionDetails.server_url,
       participantToken: s.sessionDetails.participant_token,
       agentIdentity: s.sessionDetails.agent_identity,
       onVideoTrack: (track) => {
+        if (signal.aborted) return;
         ui.video.srcObject = new MediaStream([track]);
         ui.video.play().catch(() => {});
         ui.ada.dataset.live = 'true';
       },
       onAudioTrack: (track) => {
+        if (signal.aborted) return;
         ui.audio.srcObject = new MediaStream([track]);
-        ui.audio.play().catch(() => {});
+        ui.audio.play().catch(() => {
+          if (!signal.aborted) showError('Allow sound in your browser and restart the lesson.');
+        });
       },
       onAgentStateChange: (state) => {
-        ui.ada.dataset.speaking = String(state === 'speaking');
-        if (client) setStatus(state === 'speaking' ? 'Ada is speaking' : 'Listening', state === 'speaking' ? 'speaking' : 'live');
+        if (signal.aborted || paused) return;
+        const speaking = state === 'speaking';
+        ui.ada.dataset.speaking = String(speaking);
+        setStatus(
+          speaking ? 'Ada is speaking' : muted ? 'Muted' : active?.checking ? 'Answer aloud' : 'Listening',
+          speaking ? 'speaking' : 'live',
+        );
       },
-      onClose: (reason) => { if (client) stop(reason === 'room_deleted' ? 'The session reached its time limit.' : 'The session ended.'); },
-      onError: (err) => showError(err.message),
+      onClose: () => {
+        if (!signal.aborted) stop('Session ended');
+      },
+      onError: () => {
+        if (!signal.aborted) stop('Video connection lost');
+      },
     });
-
-    // GPT-Live (gpt-live-*) or the older Realtime API, chosen on the server by OPENAI_VOICE_MODEL.
     agent = s.openai.mode === 'live' ? new LiveTutorAgent(handleTool) : new TutorAgent(handleTool);
     unbind = bindAgentToSession(agent, client);
-    agent.on('transcriptDelta', (d) => { ui.caption.textContent = d.fullText; });
+    agent.on('transcriptDelta', (d) => {
+      if (!paused && !signal.aborted) ui.caption.textContent = d.fullText;
+    });
     agent.on('transcript', (t) => {
-      history.push(`${t.role === 'user' ? 'Learner' : 'Tutor'}: ${t.text}`);
-      if (history.length > 40) history.shift();
-      if (t.role === 'user') ui.you.textContent = `You: ${t.text}`;
-      else ui.caption.textContent = t.text;
+      if (!signal.aborted) transcript(t);
     });
-    agent.on('error', (err) => showError(err.message));
-    agent.on('closed', () => { if (client) stop('The voice connection closed.'); });
-
+    agent.on('learnerStart', () => {
+      if (signal.aborted || paused) return;
+      listening = true;
+      if (active && !active.skipInitial) active.listening(true);
+    });
+    agent.on('error', () => {
+      if (!signal.aborted) showError('Voice connection interrupted. Try again if Ada stops responding.');
+    });
+    agent.on('closed', () => {
+      if (!signal.aborted) stop('Voice session ended');
+    });
     await client.connect();
-    mic = await startMicrophone((pcm) => {
-      if (!muted) agent?.sendAudio(pcm);
-      else if (agent?.continuousAudio) agent.sendAudio(new Uint8Array(pcm.length)); // silence keeps GPT-Live in step
+    signal.throwIfAborted();
+    await agent.connect({
+      token: s.openai.token,
+      model: s.openai.model,
+      voice: s.openai.voice,
+      inputSampleRate: 16000,
+      accessCode,
+      course: !!(course || lesson.session),
     });
-    await agent.connect({ token: s.openai.token, model: s.openai.model, voice: s.openai.voice, inputSampleRate: 16000, accessCode });
-
-    ui.start.hidden = true; ui.start.disabled = false;
-    ui.stop.hidden = false; ui.mic.disabled = false; ui.input.disabled = false;
-    ui.input.placeholder = 'Ask Ada anything, or name a topic to learn…';
-    setStatus('Listening', 'live');
-    startedAt = Date.now();
-    tick = setInterval(updateTimer, 1000);
+    signal.throwIfAborted();
+    ui.start.hidden = true;
+    ui.stop.textContent = 'End lesson';
+    ui.stop.hidden = false;
     ui.timer.hidden = false;
-    updateTimer();
-  } catch (err) {
-    console.error(err);
-    showError(/Permission|NotAllowed/i.test(err.name + err.message)
-      ? 'Microphone access was blocked. Allow the microphone for this site and try again.'
-      : err.message);
-    stop();
+    $('mic-tip').textContent = 'Speak naturally. You can interrupt at any time.';
+    $('hint').textContent = 'Say a topic out loud to begin.';
+    controls();
+    setStatus('Listening', 'live');
+    tick = setInterval(timer, 1000);
+    timer();
+    if (!signal.aborted && (course || lesson.session)) {
+      teachOnWhiteboard(lesson.session?.topic || lesson.title + ' — ' + lesson.goal, {
+        context: course ? lessonText(course, lesson) : '',
+      });
+    }
+  } catch (e) {
+    if (signal.aborted) return;
+    const blocked = /Permission|NotAllowed|microphone|NotFound/i.test(e.name + e.message);
+    stop(blocked ? 'Microphone needed' : 'Couldn’t connect');
+    $('hint').textContent = blocked
+      ? 'Check your microphone, allow access in your browser’s site settings and try again.'
+      : e.message;
   } finally {
-    starting = false;
+    clearTimeout(slow);
+    clearTimeout(timeout);
+    if (!signal.aborted) starting = false;
   }
 }
-
-function stop(reason) {
-  clearInterval(tick);
-  stopLesson();
-  try { unbind?.(); } catch {}
-  try { mic?.stop(); } catch {}
-  try { agent?.close(); } catch {}
-  const c = client;
-  client = null; agent = null; mic = null; unbind = null;
-  c?.close().catch(() => {});
-  ui.video.srcObject = null; ui.audio.srcObject = null;
-  ui.ada.dataset.live = 'false';
-  ui.ada.dataset.speaking = 'false';
-  ui.start.hidden = false; ui.start.disabled = false;
-  ui.stop.hidden = true; ui.mic.disabled = true; ui.input.disabled = true;
-  ui.input.placeholder = 'Start a lesson to talk to Ada…';
-  muted = false; ui.mic.classList.remove('off'); ui.mic.setAttribute('aria-label', 'Mute microphone');
-  setStatus(reason || 'Ready', 'idle');
-  ui.timer.hidden = true;
+function back() {
+  stop();
+  course ? plan(course) : home();
 }
-
-function updateTimer() {
-  const s = Math.floor((Date.now() - startedAt) / 1000);
-  ui.timer.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-function setStatus(text, mode) { ui.status.querySelector('b').textContent = text; ui.status.dataset.mode = mode; }
-let errorTimer = null;
-function showError(msg) {
-  ui.error.textContent = msg;
-  ui.error.hidden = false;
-  clearTimeout(errorTimer);
-  errorTimer = setTimeout(hideError, 9000);
-}
-function hideError() { ui.error.hidden = true; }
-function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
-
-function askAda(text) {
-  if (!agent) return;
-  agent.sendText(text);
-  history.push(`Learner: ${text}`);
-  ui.you.textContent = `You: ${text}`;
-}
-
-// ---------- Wiring ----------
 ui.start.onclick = start;
-ui.stop.onclick = () => stop('Lesson ended');
-ui.clear.onclick = clearCards;
-ui.boardClear.onclick = clearWhiteboard;
+ui.stop.onclick = () => stop(starting ? 'Connection cancelled' : 'Lesson ended');
+$('leave').onclick = back;
 ui.panelBtn.onclick = () => setPanel(ui.app.dataset.panel !== 'open');
 ui.panelClose.onclick = () => setPanel(false);
-ui.error.onclick = hideError;
+ui.clear.onclick = clearCards;
+ui.boardClear.onclick = clearWhiteboard;
 ui.mic.onclick = () => {
   muted = !muted;
-  ui.mic.classList.toggle('off', muted);
-  ui.mic.setAttribute('aria-label', muted ? 'Unmute microphone' : 'Mute microphone');
-  ui.mic.title = muted ? 'Unmute microphone' : 'Mute microphone';
+  controls();
+  setStatus(muted ? 'Muted' : 'Listening', 'live');
 };
-ui.form.onsubmit = (e) => {
-  e.preventDefault();
-  const text = ui.input.value.trim();
-  if (!text || !agent) return;
-  askAda(text);
-  ui.input.value = '';
+$('pause').onclick = () => {
+  paused = !paused;
+  active?.pause(paused);
+  ui.ada.dataset.speaking = 'false';
+  controls();
+  setStatus(paused ? 'Paused · timer runs' : muted ? 'Muted' : 'Listening', paused ? 'idle' : 'live');
 };
-document.querySelectorAll('.chip[data-topic]').forEach((chip) => {
-  chip.onclick = async () => {
-    const topic = chip.dataset.topic;
-    if (!agent) await start();
-    if (agent) askAda(`Teach me: ${topic}`);
-  };
+$('cc').onclick = () => {
+  const captions = document.querySelector('.captions');
+  captions.hidden = !captions.hidden;
+  $('cc').setAttribute('aria-pressed', String(!captions.hidden));
+};
+window.addEventListener('pagehide', () => stop());
+window.addEventListener('unhandledrejection', (e) => {
+  if (e.reason?.name !== 'AbortError')
+    showError('Could not finish that action. Check your connection and browser storage.');
 });
-window.addEventListener('beforeunload', () => stop());
-
-// For testing without a live session (open the console and call these).
-window.tutorBoard = { handleTool, teachOnWhiteboard, whiteboard, showCode, showFrame, addCard, clearCards, clearWhiteboard };
+window.tutorBoard = {
+  handleTool,
+  teachOnWhiteboard,
+  whiteboard,
+  showCode,
+  showFrame,
+  addCard,
+  clearCards,
+  clearWhiteboard,
+};
+init(enter);

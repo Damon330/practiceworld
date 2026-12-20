@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFiles, sections, sample, lessonText } from './src/material.js';
+import plan from './api/plan.js';
+
+test('document validation and ordering', async () => {
+  const file = (name, text) => new File([text], name);
+  await assert.rejects(
+    readFiles([file('clip.mp4', 'x')], () => {}),
+    /Unsupported/,
+  );
+  await assert.rejects(
+    readFiles([{ name: 'big.pdf', size: 26 * 1024 * 1024 }], () => {}),
+    /25 MB/,
+  );
+  await assert.rejects(
+    readFiles([file('empty.txt', '  ')], () => {}),
+    /No text/,
+  );
+  const sources = await readFiles([file('one.md', 'Hello'), file('two.txt', 'World')], () => {});
+  assert.equal(lessonText({ sources }, { from: 2, to: 2 }), 'World');
+});
+test('large source sampling includes end of course and stays within context budgets', () => {
+  const sources = [{ text: 'first ' + 'z'.repeat(2500000) + ' last' }];
+  const parts = sections(sources);
+  const samples = sample(parts, 46000);
+  assert.ok(samples.join('').length <= 46000);
+  assert.ok(samples[0].startsWith('first'));
+  assert.match(samples.at(-1), /last$/);
+  assert.ok(lessonText({ sources }, { from: 1, to: parts.length }).length <= 12000);
+});
+async function request(body, modelResult, code = 'test') {
+  const response = {
+    once() {},
+    setHeader() {},
+    writeHead(status) {
+      this.statusCode = status;
+    },
+    end(value) {
+      this.data = JSON.parse(value);
+    },
+  };
+  const original = global.fetch;
+  const env = process.env;
+  try {
+    process.env = { ...env, OPENAI_API_KEY: 'fixture', ACCESS_CODE: 'test' };
+    global.fetch = async (_, options) => {
+      response.input = JSON.parse(options.body);
+      return Response.json({
+        output: [{ content: [{ type: 'output_text', text: JSON.stringify(modelResult) }] }],
+      });
+    };
+    await plan({ method: 'POST', headers: { 'x-access-code': code }, body }, response);
+    return response;
+  } finally {
+    process.env = env;
+    global.fetch = original;
+  }
+}
+test('planner protects access before sending excerpts', async () => {
+  const result = await request({ parts: ['sample'] }, null, 'bad');
+  assert.equal(result.statusCode, 401);
+  assert.equal(result.input, undefined);
+});
+test('planner rejects invented or incomplete section ranges', async () => {
+  const body = { parts: ['one', 'two'] };
+  const lesson = { title: 'Learn', goal: 'Understand', minutes: 4, from: 1, to: 2 };
+  const course = { title: 'Example', summary: 'An example', lessons: [lesson] };
+  const r = await request(body, course);
+  assert.equal(r.input.model, 'gpt-6-luna');
+  assert.deepEqual(r.data, course);
+  for (const to of [0, 1, 3]) {
+    lesson.to = to;
+    assert.equal((await request(body, course)).statusCode, 502);
+  }
+});
+test('check requires a boolean and feedback', async () => {
+  const body = { question: 'How many?', answer: 'Three', context: 'A triangle has three sides.' };
+  const grade = { correct: true, feedback: 'Yes, three sides.' };
+  assert.deepEqual((await request(body, grade)).data, grade);
+  assert.equal((await request(body, { correct: 'yes' })).statusCode, 502);
+});

@@ -2,7 +2,9 @@ export function makeDraggable(node) {
   const key = 'ada-position';
   const handle = node.querySelector('button');
   let saved, drag;
-  try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
+  try {
+    saved = JSON.parse(localStorage.getItem(key));
+  } catch {}
   const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
   function place(x, y, size) {
     const w = clamp(size, 78, Math.min(innerWidth, innerHeight) - 40);
@@ -12,45 +14,67 @@ export function makeDraggable(node) {
   }
   function restore() {
     const board = document.querySelector('.paper').getBoundingClientRect();
-    const size = saved?.size || clamp(innerWidth * .145, 100, Math.min(208, innerHeight * .26));
+    const size = saved?.size || clamp(innerWidth * 0.145, 100, Math.min(208, innerHeight * 0.26));
     const w = Math.min(size, Math.min(innerWidth, innerHeight) - 40);
     if (Number.isFinite(saved?.fx) && Number.isFinite(saved?.fy)) {
-      place(saved.fx * (innerWidth-w), saved.fy * (innerHeight-w), w);
-    } else place(board.right-w-18, board.top+18, w);
+      place(saved.fx * (innerWidth - w), saved.fy * (innerHeight - w), w);
+    } else place(board.right - w - 18, board.top + 18, w);
   }
   function save() {
-    const {x,y,width} = node.getBoundingClientRect();
-    saved = {fx:x/(innerWidth-width), fy:y/(innerHeight-width), size:width};
-    try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}
+    const { x, y, width } = node.getBoundingClientRect();
+    saved = { fx: x / (innerWidth - width), fy: y / (innerHeight - width), size: width };
+    try {
+      localStorage.setItem(key, JSON.stringify(saved));
+    } catch {}
   }
-  node.onpointerdown = e => {
+  node.onpointerdown = (e) => {
     if (drag || e.button !== 0) return;
-    drag = {id:e.pointerId, resize:handle.contains(e.target), sx:e.clientX, sy:e.clientY, rect:node.getBoundingClientRect()};
+    drag = {
+      id: e.pointerId,
+      resize: handle.contains(e.target),
+      sx: e.clientX,
+      sy: e.clientY,
+      rect: node.getBoundingClientRect(),
+    };
     node.setPointerCapture(e.pointerId);
   };
-  node.onpointermove = e => {
+  node.onpointermove = (e) => {
     if (drag?.id !== e.pointerId) return;
-    const {x,y,width} = drag.rect;
-    const dx = e.clientX-drag.sx, dy = e.clientY-drag.sy;
-    if (drag.resize) place(x,y,width+(Math.abs(dx)>Math.abs(dy)?dx:dy));
-    else place(x+dx,y+dy,width);
+    const { x, y, width } = drag.rect;
+    const dx = e.clientX - drag.sx,
+      dy = e.clientY - drag.sy;
+    if (drag.resize) place(x, y, width + (Math.abs(dx) > Math.abs(dy) ? dx : dy));
+    else place(x + dx, y + dy, width);
   };
-  node.onlostpointercapture = e => {
-    if (drag?.id === e.pointerId) { drag = null; save(); }
+  node.onlostpointercapture = (e) => {
+    if (drag?.id === e.pointerId) {
+      drag = null;
+      save();
+    }
   };
-  node.onkeydown = e => {
-    const move = {ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1],'+':[1,0],'=':[1,0],'-':[-1,0]}[e.key];
+  node.onkeydown = (e) => {
+    const move = {
+      ArrowRight: [1, 0],
+      ArrowLeft: [-1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+      '+': [1, 0],
+      '=': [1, 0],
+      '-': [-1, 0],
+    }[e.key];
     if (!move) return;
     e.preventDefault();
-    const {x,y,width} = node.getBoundingClientRect();
-    const [dx,dy] = move.map(n=>n*16);
-    if (e.target===handle || e.key.length===1) place(x,y,width+dx+dy);
-    else place(x+dx,y+dy,width);
+    const { x, y, width } = node.getBoundingClientRect();
+    const [dx, dy] = move.map((n) => n * 16);
+    if (e.target === handle || e.key.length === 1) place(x, y, width + dx + dy);
+    else place(x + dx, y + dy, width);
     save();
   };
   document.getElementById('reset').onclick = () => {
     saved = null;
-    try { localStorage.removeItem(key); } catch {}
+    try {
+      localStorage.removeItem(key);
+    } catch {}
     restore();
   };
   addEventListener('resize', restore);

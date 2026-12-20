@@ -1,14 +1,15 @@
 {
   "name": "avatar-tutor",
   "version": "1.0.0",
-  "description": "Talking AI tutor avatar: Keyframe Labs + OpenAI Realtime (mini) with on-screen notes, code and animations",
+  "description": "Voice-only avatar tutor with browser-local courses and a shared whiteboard",
   "directories": {
     "lib": "lib"
   },
   "scripts": {
     "build": "esbuild src/app.js --bundle --format=esm --splitting --minify --chunk-names=modules/[name]-[hash] --outdir=public && esbuild src/styles.css --bundle --minify --loader:.woff2=file --loader:.woff=file --asset-names=fonts/[name]-[hash] --outfile=public/styles.css && node -e \"require('node:fs').copyFileSync('node_modules/pdfjs-dist/build/pdf.worker.min.mjs','public/pdf.worker.js')\"",
     "start": "node server.js",
-    "dev": "npm run build && node server.js"
+    "dev": "npm run build && node server.js",
+    "test": "node --test course.test.js"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",

@@ -17,11 +17,11 @@ export default async function handler(req, res) {
   const openaiKey = process.env.OPENAI_API_KEY;
   const missing = [!kflKey && 'KEYFRAME_API_KEY', !openaiKey && 'OPENAI_API_KEY'].filter(Boolean);
   if (missing.length) {
-    return send(res, 500, { error: `Server is missing ${missing.join(' and ')}. Add it to .env (local) or the Vercel environment variables.` });
+    return send(res, 500, { error: `Server is missing ${missing.join(' and ')}. Check the server configuration.` });
   }
 
   const persona = process.env.KEYFRAME_PERSONA || 'public:lyra_persona-1.5-live';
-  const { model, voice, live } = voiceConfig();
+  const { model, voice, live, maxMinutes } = voiceConfig();
 
   const personaBody = persona.startsWith('public:') || persona.startsWith('org:')
     ? { persona_slug: persona }
@@ -61,6 +61,7 @@ export default async function handler(req, res) {
     const avatar = await kfl.json();
     const secret = oai ? await oai.json() : null;
     return send(res, 200, {
+      maxMinutes,
       sessionDetails: {
         server_url: avatar.server_url,
         participant_token: avatar.participant_token,

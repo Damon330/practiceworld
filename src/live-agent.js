@@ -42,7 +42,7 @@ export class LiveTutorAgent extends BaseAgent {
   connect(config = {}) {
     if (this.ws) throw new Error('Already connected');
     this.inputSampleRate = config.inputSampleRate || 16000;
-    const url = config.url || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/live?code=${encodeURIComponent(config.accessCode || '')}`;
+    const url = config.url || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/live?code=${encodeURIComponent(config.accessCode || '')}&course=${config.course?1:0}`;
     return new Promise((resolve, reject) => {
       this.pending = { resolve, reject };
       this.timer = setTimeout(() => this.fail(new Error('Timed out starting the GPT-Live session (slow connection to OpenAI?)')), 60000);
@@ -87,6 +87,7 @@ export class LiveTutorAgent extends BaseAgent {
 
       case 'session.input_transcript.delta':
         if (!msg.delta) return;
+        if (!this.userText.trim() && msg.delta.trim()) this.events.emit('learnerStart', undefined);
         this.userText += msg.delta;
         if (this.inTurn && this.userText.trim().length > 2) this.userSpokeInTurn = true;
         clearTimeout(this.userTimer);
@@ -137,6 +138,8 @@ export class LiveTutorAgent extends BaseAgent {
     clearTimeout(this.turnTimer);
     if (!this.inTurn) return;
     this.inTurn = false;
+    clearTimeout(this.assistantTimer);
+    this.flushText('assistant');
     // Audio arrives a little ahead of playback. If the learner spoke and Ada went
     // quiet while the avatar still had speech queued, she was cut off: drop the rest.
     const aheadMs = this.turnAudioMs - (performance.now() - this.turnStartedAt);
@@ -195,11 +198,6 @@ export class LiveTutorAgent extends BaseAgent {
   /** Tell Ada something happened (e.g. a visual is ready). respond=true makes her say it. */
   notify(text, respond = false) {
     this.send({ type: respond ? 'session.commentary.append' : 'session.thinking.append', delegation_id: null, content: text.slice(0, 1500) });
-  }
-
-  /** Learner typed instead of speaking. */
-  sendText(text) {
-    this.send({ type: 'session.thinking.append', delegation_id: null, content: `The learner typed: "${text.slice(0, 1200)}". Reply aloud now.` });
   }
 
   sendAudio(pcm) {

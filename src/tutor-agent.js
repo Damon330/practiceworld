@@ -242,17 +242,6 @@ export class TutorAgent extends BaseAgent {
     if (respond && this.state === 'listening' && !this.userSpeaking) this.requestResponse();
   }
 
-  /** Learner typed instead of speaking. Like barge-in, it cuts off the current reply. */
-  sendText(text) {
-    if (this.responseActive) this.send({ type: 'response.cancel' });
-    this.cutOff();
-    this.send({
-      type: 'conversation.item.create',
-      item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] },
-    });
-    this.requestResponse();
-  }
-
   sendAudio(pcm) {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
     const data = this.inputSampleRate === RATE ? pcm : resamplePcm(pcm, this.inputSampleRate, RATE);

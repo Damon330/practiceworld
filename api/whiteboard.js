@@ -34,8 +34,9 @@ export default async function handler(req, res) {
   if (!topic || typeof topic !== 'string') return json(res, 400, { error: 'topic is required' });
 
   const input = mode === 'continue'
-    ? JSON.stringify({ mode: 'continue', topic: topic.slice(0, 500), question: String(question || '').slice(0, 1000), board: Array.isArray(board) ? board.slice(0, 80) : [] })
+    ? JSON.stringify({ mode: 'continue', context: String(context || '').slice(0, 6000), topic: topic.slice(0, 500), question: String(question || '').slice(0, 1000), board: Array.isArray(board) ? board.slice(0, 80) : [] })
     : [`Teach this on the whiteboard: ${topic.slice(0, 1000)}`,
+       board?.length ? 'Current board instructions: '+JSON.stringify(board).slice(0,8000) : '',
        context ? `\nCourse material to base the lesson on (use its facts and terms):\n${String(context).slice(0, 12000)}` : ''].join('');
 
   res.statusCode = 200;
@@ -45,11 +46,12 @@ export default async function handler(req, res) {
   const emit = (obj) => res.write(JSON.stringify(obj) + '\n');
 
   let aborted = false;
-  req.on('close', () => { aborted = true; });
+  const controller = new AbortController();
+  res.on('close', () => { aborted = true; controller.abort(); });
 
   try {
     const r = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST',
+      method: 'POST', signal: controller.signal,
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
         model: process.env.OPENAI_BOARD_MODEL || 'gpt-6-luna',
@@ -61,10 +63,7 @@ export default async function handler(req, res) {
       }),
     });
     if (!r.ok || !r.body) {
-      const t = await r.text().catch(() => '');
-      let msg = t.slice(0, 300);
-      try { msg = JSON.parse(t).error?.message || msg; } catch {}
-      emit({ type: 'error', error: `Whiteboard model failed (${r.status}): ${msg}` });
+      emit({ type: 'error', error: 'The whiteboard could not start. Please try again.' });
       return res.end();
     }
 
@@ -75,8 +74,8 @@ export default async function handler(req, res) {
       let obj;
       try { obj = JSON.parse(line); } catch { return; }
       if (Array.isArray(obj.ops) || typeof obj.say === 'string') {
-        const ops = (obj.ops || []).map(normalizeOp).filter(Boolean).slice(0, 14);
-        emit({ type: 'step', index: steps++, title: String(obj.title || ''), say: String(obj.say || ''), ops });
+        const ops = (Array.isArray(obj.ops) ? obj.ops : []).map(normalizeOp).filter(Boolean).slice(0, 14);
+        emit({ type: 'step', index: steps++, title: String(obj.title || ''), say: String(obj.say || ''), check: typeof obj.check === 'string' ? obj.check : '', ops });
       } else if (obj.title && !sentTitle) {
         sentTitle = true;
         emit({ type: 'title', title: String(obj.title) });
@@ -103,6 +102,7 @@ export default async function handler(req, res) {
         }
       }
     }
+    if (aborted) return;
     if (text.trim()) handleLine(text);
     emit(steps ? { type: 'done', steps } : { type: 'error', error: 'The whiteboard model returned no steps.' });
   } catch (err) {

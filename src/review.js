@@ -1,0 +1,64 @@
+import { $, icon, escapeHtml as esc } from './ui.js';
+import { page, progress, next } from './library.js';
+import { Whiteboard } from './whiteboard.js';
+import { restore } from './lesson.js';
+
+export function showReview(course, lesson, enter, back) {
+  const { session, result } = lesson;
+  const target = course && next(course);
+  page(
+    `<section class="stack"><span class="script">Lesson complete!</span><h1>${esc(lesson.title || session.title || session.topic)}</h1>
+    ${course ? progress(course) : ''}
+    <div class="actions"><button class="primary" id="next">${target ? 'Next lesson · ' + esc(target.title) : course ? 'Back to plan' : 'New quick lesson'}</button>
+    <button id="review">Review board</button>${target ? '<button id="return">Back to plan</button>' : ''}</div>
+    <section class="box stack" style="background:#e6edde"><strong>Check question</strong><h3>${esc(result.question)}</h3>
+    <p>You said “${esc(result.answer)}” · ${result.correct ? 'Correct' : 'Worth revisiting'}</p><p>Ada — ${esc(result.feedback)}</p></section>
+    <h2>Review board</h2>
+    <div class="grid">${session.steps.map((s, i) => '<button class="review-card stack"><div class="dots preview"></div><b>' + icon('play') + ' ' + (i + 1) + '. ' + esc(s.title) + '</b></button>').join('')}</div></section>`,
+    back,
+  );
+  if (course) $('back').lastChild.textContent = 'Back to plan';
+  $('next').onclick = () => (target ? enter(course, target) : course ? back() : enter());
+  if ($('return')) $('return').onclick = back;
+  $('review').onclick = () => replay(0);
+  const previous = (i) => session.steps.slice(0, i).flatMap((s) => s.ops);
+  document.querySelectorAll('.review-card').forEach((card, i) => {
+    restore(new Whiteboard(card.firstChild), previous(i + 1));
+    card.onclick = () => replay(i);
+  });
+  function replay(i) {
+    const dialog = $('modal');
+    const item = session.steps[i];
+    dialog.className = 'replay';
+    dialog.innerHTML =
+      '<h2>' +
+      esc(item.title) +
+      '</h2><div class="preview dots"></div><p>' +
+      esc(item.caption || item.say) +
+      '</p><div class="actions"><button id="again">Replay</button><button id="forward">Next step</button><button class="primary" id="close">Close</button></div>';
+    if (!dialog.open) dialog.showModal();
+    const board = new Whiteboard(dialog.querySelector('.preview'));
+    board.speed = 1.5;
+    let version = 0;
+    async function play() {
+      const run = ++version;
+      await restore(board, previous(i));
+      if (version === run) await board.playOps(item.ops);
+    }
+    $('again').onclick = play;
+    $('forward').disabled = i === session.steps.length - 1;
+    $('forward').onclick = () => {
+      version++;
+      board.clear();
+      replay(i + 1);
+    };
+    $('close').onclick = () => dialog.close();
+    dialog.onclose = () => {
+      version++;
+      board.clear();
+      dialog.className = '';
+      dialog.replaceChildren();
+    };
+    play();
+  }
+}
