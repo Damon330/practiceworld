@@ -4,7 +4,7 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js/lib/common';
 import { TutorAgent } from './tutor-agent.js';
-import { LiveTutorAgent } from './live-agent.js';
+import { LiveTutorAgent, checkVoiceRelay } from './live-agent.js';
 import { Whiteboard } from './whiteboard.js';
 import { makeDraggable } from './ada-bubble.js';
 
@@ -484,6 +484,12 @@ async function start() {
     const access = await post('/api/access', {}, signal);
     if (!access.ok) throw Error('Cannot unlock lessons. Please retry.');
     signal.throwIfAborted();
+    if ((await access.json()).live) {
+      phase = 'relay';
+      info('Checking voice connection…');
+      await checkVoiceRelay(accessCode, signal);
+      signal.throwIfAborted();
+    }
     phase = 'microphone';
     info('Allow microphone');
     $('mic-tip').textContent =
@@ -622,7 +628,9 @@ async function start() {
     }
   } catch (e) {
     if (signal.aborted) return;
-    if (phase === 'microphone') {
+    if (phase === 'relay') {
+      fail('Voice connection blocked', 'The browser couldn’t reach the voice relay. No avatar session was started. Check your connection and retry.');
+    } else if (phase === 'microphone') {
       const reason =
         e.name === 'NotFoundError'
           ? 'No microphone was detected. Connect one and try again.'

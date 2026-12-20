@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import plan from './api/plan.js';
+import { voiceConfig } from './lib/voice-config.js';
 import { checkAccess } from './lib/access.js';
 import session from './api/session.js';
 import generate from './api/generate.js';
@@ -18,7 +19,7 @@ const { attachLiveRelay } = await import('./lib/live-relay.js');
 const routes = {
   '/api/plan': plan,
   '/api/access': (req, res) => {
-    if (checkAccess(req, res)) res.end('{}');
+    if (checkAccess(req, res)) res.end(JSON.stringify({live:voiceConfig().live}));
   },
   '/api/session': session,
   '/api/generate': generate,

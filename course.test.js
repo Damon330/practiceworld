@@ -80,3 +80,34 @@ test('check requires a boolean and feedback', async () => {
   assert.deepEqual((await request(body, grade)).data, grade);
   assert.equal((await request(body, { correct: 'yes' })).statusCode, 502);
 });
+
+import { acceptsOrigin, attachLiveRelay } from './lib/live-relay.js';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import WebSocket from 'ws';
+
+test('voice relay permits only same host or local Avatar Tutor preview', () => {
+  const preview = 'http://avatar-tutor.orca.localhost:52268';
+  assert.ok(acceptsOrigin('https://example.com', 'example.com', '192.0.2.2'));
+  assert.ok(acceptsOrigin(preview, '127.0.0.1:3000', '127.0.0.1'));
+  assert.ok(acceptsOrigin(preview, 'localhost:3000', '::ffff:127.0.0.1'));
+  assert.equal(acceptsOrigin(preview, 'example.com', '127.0.0.1'), false);
+  assert.equal(acceptsOrigin(preview, 'localhost:3000', '192.0.2.2'), false);
+  for (const origin of ['null', undefined, 'http://else.orca.localhost:52268', 'https://example.com']) {
+    assert.equal(acceptsOrigin(origin, 'localhost:3000', '127.0.0.1'), false);
+  }
+});
+
+test('local preview can check voice without a provider connection', async t => {
+  const server = createServer();
+  attachLiveRelay(server);
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const client = new WebSocket('ws://127.0.0.1:' + server.address().port + '/api/live/check', {
+    origin: 'http://avatar-tutor.orca.localhost:52268',
+  });
+  const [message] = await once(client, 'message');
+  assert.equal(message.toString(), 'ready');
+  await once(client, 'close');
+});

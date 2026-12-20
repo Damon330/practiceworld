@@ -16,6 +16,36 @@ const SILENCE_PEAK = 300;      // samples quieter than this (of 32768) count as 
 const TURN_GAP_MS = 650;       // no speech for this long ends the avatar's turn
 const TRANSCRIPT_GAP_MS = 1200; // a pause this long closes a caption line
 
+function relayUrl(code) {
+  const url = new URL('/api/live', location.href);
+  url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  url.searchParams.set('code', code || '');
+  return url;
+}
+
+// Exercise the same browser and proxy route before allocating a paid avatar.
+export function checkVoiceRelay(code, signal) {
+  const url = relayUrl(code);
+  url.pathname += '/check';
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const socket = new WebSocket(url);
+    const timeout = setTimeout(fail, 8000);
+    function finish(ok) {
+      clearTimeout(timeout);
+      signal.removeEventListener('abort', fail);
+      socket.onclose = socket.onerror = socket.onmessage = null;
+      socket.close();
+      if (ok) resolve();
+      else reject(new Error('Voice relay unreachable'));
+    }
+    function fail() { finish(false); }
+    signal.addEventListener('abort', fail, {once:true});
+    socket.onerror = socket.onclose = fail;
+    socket.onmessage = event => finish(event.data === 'ready');
+  });
+}
+
 export class LiveTutorAgent extends BaseAgent {
   agentName = 'LiveTutorAgent';
   continuousAudio = true; // GPT-Live wants a steady mic stream; send silence when muted
@@ -42,7 +72,9 @@ export class LiveTutorAgent extends BaseAgent {
   connect(config = {}) {
     if (this.ws) throw new Error('Already connected');
     this.inputSampleRate = config.inputSampleRate || 16000;
-    const url = config.url || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/live?code=${encodeURIComponent(config.accessCode || '')}&course=${config.course?1:0}`;
+    const target = relayUrl(config.accessCode);
+    target.searchParams.set('course', config.course ? '1' : '0');
+    const url = config.url || target;
     return new Promise((resolve, reject) => {
       this.pending = { resolve, reject };
       this.timer = setTimeout(() => this.fail(new Error('Timed out starting the GPT-Live session (slow connection to OpenAI?)')), 60000);
