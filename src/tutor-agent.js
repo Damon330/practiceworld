@@ -5,6 +5,8 @@
 // same event contract (Keyframe's BaseAgent) but declares the teaching tools
 // and hands every tool call to your app.
 import { BaseAgent, EMOTIONS, resamplePcm, base64ToBytes, bytesToBase64 } from '@keyframelabs/elements';
+import {COURSE_TOOLS} from '../lib/classroom.js';
+import {COURSE_INSTRUCTIONS} from '../lib/tutor-prompt.js';
 import { TOOLS } from '../lib/tools.js';
 
 const OPENAI_WS = 'wss://api.openai.com/v1/realtime';
@@ -33,6 +35,7 @@ export class TutorAgent extends BaseAgent {
   connect(config) {
     if (this.ws) throw new Error('Already connected');
     this.inputSampleRate = config.inputSampleRate || 16000;
+    this.course = config.course;
     this.voice = config.voice || 'marin';
     return new Promise((resolve, reject) => {
       this.pending = { resolve, reject };
@@ -73,7 +76,8 @@ export class TutorAgent extends BaseAgent {
               },
               output: { format: { type: 'audio/pcm', rate: RATE }, voice: this.voice },
             },
-            tools: TOOLS,
+            ...(this.course ? {instructions:COURSE_INSTRUCTIONS} : {}),
+            tools: this.course ? TOOLS.filter(tool=>COURSE_TOOLS.has(tool.name)) : TOOLS,
             tool_choice: 'auto',
           },
         });
@@ -158,6 +162,9 @@ export class TutorAgent extends BaseAgent {
     }
   }
 
+  react(emotion) {
+    if (EMOTIONS.includes(emotion)) this.events.emit('emotion', emotion);
+  }
   onResponseDone(response) {
     const calls = (response?.output || []).filter((o) => o.type === 'function_call' && !this.handledCalls.has(o.call_id));
     if (response?.status === 'cancelled') { this.endTurn(); this.flushQueued(); return; }

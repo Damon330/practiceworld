@@ -81,7 +81,7 @@ test('check requires a boolean and feedback', async () => {
   assert.equal((await request(body, { correct: 'yes' })).statusCode, 502);
 });
 
-import { acceptsOrigin, attachLiveRelay } from './lib/live-relay.js';
+import { acceptsOrigin, attachLiveRelay, sessionStart } from './lib/live-relay.js';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import WebSocket from 'ws';
@@ -98,7 +98,7 @@ test('voice relay permits only same host or local Avatar Tutor preview', () => {
   }
 });
 
-test('local preview can check voice without a provider connection', async t => {
+test('local preview can check voice without a provider connection', async (t) => {
   const server = createServer();
   attachLiveRelay(server);
   server.listen(0, '127.0.0.1');
@@ -110,4 +110,129 @@ test('local preview can check voice without a provider connection', async t => {
   const [message] = await once(client, 'message');
   assert.equal(message.toString(), 'ready');
   await once(client, 'close');
+});
+
+import { Jobs, toolError } from './lib/classroom.js';
+import whiteboard from './api/whiteboard.js';
+
+test('course tools cannot open unrelated content, quick visuals require intent', () => {
+  const backend = (course) => sessionStart({}, course).session.delegation.responses;
+  assert.equal(backend(true).parallel_tool_calls, true);
+  assert.deepEqual(
+    backend(true)
+      .tools.map((t) => t.name)
+      .sort(),
+    ['get_classroom_state', 'set_emotion'],
+  );
+  for (const name of ['create_visual', 'teach_on_whiteboard']) {
+    assert.ok(toolError(name, {}, false));
+    const args = { intent: 'accepted', kind: 'chart', request: 'Show data' };
+    assert.ok(toolError(name, args, true));
+    assert.equal(toolError(name, args, false), undefined);
+  }
+});
+
+test('course grading requires a genuine attempt', async () => {
+  const body = {
+    curriculum: { lesson: 'Sort' },
+    question: 'Which number is larger?',
+    answer: 'Change subject',
+  };
+  const grade = { correct: false, feedback: 'Try again' };
+  for (const response of [{ attempted: false }, grade]) {
+    assert.deepEqual((await request(body, response)).data, { attempted: false });
+  }
+  const attempt = { ...grade, attempted: true };
+  assert.deepEqual((await request({ ...body, answer: 'five' }, attempt)).data, attempt);
+});
+
+test('concurrent emotion is sent before generation finishes and superseded jobs are cancelled', async () => {
+  const jobs = new Jobs(),
+    events = [],
+    sent = [];
+  globalThis.HTMLElement = class {};
+  try {
+    const { LiveTutorAgent } = await import('./src/live-agent.js');
+    let release;
+    const wait = new Promise((resolve) => {
+      release = resolve;
+    });
+    const agent = new LiveTutorAgent(() =>
+      jobs.start(
+        'display',
+        async (signal) => {
+          await wait;
+          signal.throwIfAborted();
+          events.push('stale');
+        },
+        assert.fail,
+      ),
+    );
+    agent.send = (msg) => sent.push(msg);
+    agent.on('emotion', (emotion) => events.push(emotion));
+    const call = (name) =>
+      agent.onBackendEvent('turn', {
+        type: 'response.output_item.done',
+        item: { type: 'function_call', name, call_id: name, arguments: JSON.stringify({ emotion: 'happy' }) },
+      });
+    call('create_visual');
+    await Promise.resolve();
+    call('set_emotion');
+    assert.deepEqual(events, ['happy']);
+    assert.deepEqual(jobs.pending, ['display']);
+    assert.equal(JSON.parse(sent[0].item.output).status, 'queued');
+    assert.equal(JSON.parse(sent[1].item.output).ok, true);
+    jobs.start('display', () => events.push('current'), assert.fail);
+    release();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(events, ['happy', 'current']);
+    assert.deepEqual(jobs.pending, []);
+  } finally {
+    delete globalThis.HTMLElement;
+  }
+});
+
+test('course interruptions require explicit related scope before any content is displayed', async () => {
+  const env = process.env,
+    original = global.fetch;
+  try {
+    process.env = { ...env, OPENAI_API_KEY: 'fixture', ACCESS_CODE: 'test' };
+    for (const scope of ['redirect', null, 'related']) {
+      const output = [];
+      const delta = [
+        ...(scope ? [{ scope }] : []),
+        { display: 'voice', say: 'Compare the pair', emotion: 'happy' },
+      ]
+        .map((x) => JSON.stringify(x))
+        .join('\n');
+      global.fetch = async () =>
+        new Response(
+          [{ type: 'response.output_text.delta', delta }, { type: 'response.completed' }]
+            .map((x) => 'data: ' + JSON.stringify(x) + '\n\n')
+            .join(''),
+        );
+      await whiteboard(
+        {
+          method: 'POST',
+          headers: { 'x-access-code': 'test' },
+          body: { topic: 'Sort', curriculum: { lesson: 'Sort' }, mode: 'continue', question: 'Why?' },
+        },
+        {
+          setHeader() {},
+          on() {},
+          write(line) {
+            output.push(JSON.parse(line));
+          },
+          end() {},
+        },
+      );
+      assert.deepEqual(
+        output.map((o) => o.type),
+        [scope === 'related' ? 'step' : 'redirect', 'done'],
+      );
+    }
+  } finally {
+    process.env = env;
+    global.fetch = original;
+  }
 });
