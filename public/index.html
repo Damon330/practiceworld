@@ -1,109 +1,59 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Avatar Tutor</title>
-  <meta name="theme-color" content="#f6f5f1">
-  <link rel="stylesheet" href="/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf6ed">
+<title>Avatar Tutor</title>
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="app" id="app" data-panel="closed">
-    <!-- Top bar -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="logo" aria-hidden="true"><span></span></div>
-        <div class="brand-text">
-          <strong>Avatar Tutor</strong>
-          <span id="lesson-title" class="lesson-title">Your personal tutor, Ada</span>
-        </div>
+<div id="pages"></div>
+<div id="app" hidden data-panel="closed">
+  <header class="topbar">
+    <button id="leave" aria-label="Back" title="Back"><i data-lucide="arrow-left"></i></button>
+    <div class="heading"><small id="crumb"></small><strong id="lesson-title">Quick lesson</strong></div>
+    <span id="timer" hidden></span>
+    <button id="panel-btn" aria-label="Notes and visuals" aria-controls="panel" aria-expanded="false"><i data-lucide="notebook"></i><span>Notes</span><em id="panel-count" hidden></em></button>
+    <button id="stop-btn" class="danger" hidden>End lesson</button>
+  </header>
+  <main class="stage">
+    <section class="paper dots">
+      <div class="tools">
+        <div id="steps" hidden><b id="step-count"></b><span id="step-title"></span><div id="step-dots"></div></div>
+        <button id="board-clear" hidden><i data-lucide="eraser"></i>Wipe board</button>
       </div>
-      <div class="topbar-right">
-        <span id="status" class="status" data-mode="idle"><i></i><b>Ready</b></span>
-        <span id="timer" class="timer" hidden></span>
-        <button id="panel-btn" class="btn ghost" type="button" aria-controls="panel" aria-expanded="false" title="Notes &amp; visuals">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7" /></svg>
-          <span>Notes</span><em id="panel-count" hidden>0</em>
-        </button>
-        <button id="start-btn" class="btn primary" type="button">Start lesson</button>
-        <button id="stop-btn" class="btn danger" type="button" hidden>End</button>
-      </div>
-    </header>
-
-    <main class="stage">
-      <!-- Whiteboard -->
-      <section class="board-wrap" aria-label="Whiteboard">
-        <div class="board-frame">
-          <div id="whiteboard" class="whiteboard"></div>
-          <div id="board-empty" class="board-empty">
-            <div class="empty-card">
-              <p class="eyebrow">Whiteboard</p>
-              <h1>What would you like to learn?</h1>
-              <p>Press <b>Start lesson</b>, then ask Ada anything. She explains out loud and draws it here, step by step.</p>
-              <div class="chips">
-                <button type="button" class="chip" data-topic="How bubble sort works">Bubble sort</button>
-                <button type="button" class="chip" data-topic="Why the Pythagorean theorem works">Pythagoras</button>
-                <button type="button" class="chip" data-topic="How photosynthesis works">Photosynthesis</button>
-              </div>
-              <p class="tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zm16 0h-3v6h2a1 1 0 0 0 1-1z"/></svg>Use headphones so Ada doesn't hear herself.</p>
-            </div>
-          </div>
-          <div id="board-loading" class="board-loading" hidden><span class="dot-pulse"></span><span id="board-loading-text">Ada is planning the lesson…</span></div>
-          <button id="board-clear" class="board-clear" type="button" title="Wipe the whiteboard" hidden>Wipe board</button>
-        </div>
-        <div class="steps" id="steps" hidden>
-          <div class="steps-text"><span id="step-count" class="step-count"></span><span id="step-title" class="step-title"></span></div>
-          <div id="step-dots" class="step-dots" aria-hidden="true"></div>
-        </div>
-      </section>
-
-      <!-- Side panel: notes, code, animations -->
-      <aside id="panel" class="panel" aria-label="Notes and visuals">
-        <header class="panel-head">
-          <h2>Notes &amp; visuals</h2>
-          <div>
-            <button id="clear-btn" class="btn ghost small" type="button">Clear</button>
-            <button id="panel-close" class="icon-btn" type="button" aria-label="Close panel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-          </div>
-        </header>
-        <div id="board" class="cards">
-          <div id="board-empty-cards" class="cards-empty">Code, animations and notes Ada makes will appear here.</div>
-        </div>
-      </aside>
-    </main>
-
-    <!-- Captions + input dock -->
-    <footer class="dock">
-      <div class="captions" aria-live="polite">
-        <p id="you-said" class="you"></p>
-        <p id="caption" class="caption"></p>
-      </div>
-      <div class="dock-bar">
-        <button id="mic-btn" class="mic" type="button" disabled aria-label="Mute microphone" title="Mute microphone">
-          <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-          <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 9.3V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 5.1 2.1M5 11a7 7 0 0 0 11.6 5.3M19 11a7 7 0 0 1-.6 2.8M12 18v3M3 3l18 18"/></svg>
-        </button>
-        <form id="ask-form" class="ask">
-          <input id="ask-input" placeholder="Start a lesson to talk to Ada…" autocomplete="off" disabled>
-          <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        </form>
-      </div>
-    </footer>
-
-    <!-- Ada: round, draggable video bubble -->
-    <div id="ada" class="ada" data-speaking="false" data-live="false" tabindex="0" role="group" aria-label="Ada, your tutor. Drag to move; arrow keys also move her.">
-      <div class="ada-ring">
-        <div class="ada-face" id="stage">
-          <video id="avatar-video" autoplay playsinline muted></video>
-          <div class="ada-placeholder" aria-hidden="true"><span>A</span></div>
-        </div>
-      </div>
-      <div class="ada-tag"><i></i>Ada</div>
-      <audio id="avatar-audio" autoplay></audio>
-    </div>
-
-    <div id="error" class="toast" role="alert" hidden></div>
+      <div id="whiteboard"></div>
+      <div id="board-empty"><div>
+        <span class="script" id="intro">Hi, I’m Ada!</span>
+        <h1 id="welcome">What shall we learn?</h1>
+        <p id="hint">Start the lesson and tell me a topic out loud.</p>
+        <button class="primary" id="start-btn"><i data-lucide="mic"></i> Start lesson</button>
+        <small id="mic-tip">Allow microphone access when prompted.</small>
+      </div></div>
+      <div id="board-loading" hidden role="status"><span class="spinner"></span><span id="board-loading-text"></span></div>
+      <div class="captions" aria-live="polite"><small id="you-said"></small><div id="caption"></div></div>
+    </section>
+    <aside id="panel">
+      <header><h3>Notes &amp; visuals</h3><button id="clear-btn">Clear</button><button id="panel-close" aria-label="Close notes"><i data-lucide="x"></i></button></header>
+      <div id="board" class="cards"><p id="board-empty-cards">Notes, code and diagrams from Ada will appear here.</p></div>
+    </aside>
+  </main>
+  <footer class="dock">
+    <button id="mic-btn" aria-label="Mute microphone" disabled><i data-lucide="mic"></i></button>
+    <div id="status"><b>Ready</b></div>
+    <button id="pause" disabled><i data-lucide="pause"></i>Pause</button>
+    <button id="cc" aria-label="Show captions" aria-pressed="true" title="Captions"><i data-lucide="captions"></i></button>
+    <button id="reset" aria-label="Reset Ada’s size and position" title="Reset Ada’s size and position"><i data-lucide="scan-face"></i></button>
+  </footer>
+  <div id="ada" data-live="false" tabindex="0" role="group" aria-label="Ada. Drag or use arrow keys to move. Use plus and minus to resize.">
+    <div class="face"><video id="avatar-video" autoplay playsinline muted></video><span>Ada</span></div>
+    <button id="resize" aria-label="Resize Ada with arrow keys or drag" title="Drag to resize Ada"><i data-lucide="move-diagonal-2"></i></button>
+    <audio id="avatar-audio" autoplay></audio>
   </div>
-  <script type="module" src="/app.js"></script>
-</body>
-</html>
+</div>
+<dialog id="modal"></dialog>
+<div id="error" role="alert" hidden></div>
+<div id="offline" hidden>You're offline. Reconnect to plan or start a lesson.</div>
+<script type="module" src="/app.js"></script>
+</body></html>

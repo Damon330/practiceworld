@@ -45,8 +45,8 @@ export class Whiteboard {
 
   /** Draw one step's operations in order. Resolves when done (or when cleared). */
   async playOps(ops = []) {
-    await this.fontReady;
     const tok = this.token;
+    await this.fontReady;
     for (const op of ops.slice(0, 20)) {
       if (tok !== this.token) return;
       try { await this.doOp(op, tok); } catch (err) { console.warn('[whiteboard] skipped op', op, err); }
@@ -204,7 +204,7 @@ export class Whiteboard {
     if (!ids.length) return;
     const nodes = ids.map((id) => this.objects.get(id).node);
     await this.animate(280, (k) => nodes.forEach((n) => n.setAttribute('opacity', 1 - k)), tok);
-    ids.forEach((id) => this.remove(id));
+    if (tok === this.token) ids.forEach((id) => this.remove(id));
   }
 
   /** Models sometimes put text on top of other text: move new text down (or up) into free space. */
@@ -258,11 +258,14 @@ export class Whiteboard {
   hidePen() { this.pen.style.display = 'none'; }
 
   animate(ms, frame, tok) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || this.instant) { frame(1); return Promise.resolve(); }
     const dur = ms / (this.speed || 1);
     return new Promise((resolve) => {
-      const t0 = performance.now();
+      let t0 = performance.now(), last = t0;
       const tick = (now) => {
         if (tok !== this.token) return resolve();
+        if (this.paused) t0 += now - last;
+        last = now;
         const k = Math.min(1, (now - t0) / dur);
         frame(k);
         if (k < 1) next();
