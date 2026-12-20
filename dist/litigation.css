@@ -1,0 +1,17 @@
+
+#trial-panel{padding:14px;display:grid;gap:12px;min-width:0;color:#f7ead8;background:linear-gradient(145deg,#342214,#15120f 55%)}
+#trial-panel [hidden]{display:none!important}
+#trial-panel :is(.trial-setup,.trial-run,label){display:grid;gap:10px;min-width:0}
+#trial-panel h3,#trial-panel p{margin:0;line-height:1.5}
+#trial-panel small,#trial-panel strong{color:#ffd28a;line-height:1.45}
+#trial-panel small:empty{display:none}
+#trial-panel :is(select,textarea,input[type=file],progress){width:100%;min-width:0;box-sizing:border-box;accent-color:#ffbf60}
+#trial-panel :is(select,textarea,input[type=file]){background:#100f0d;color:#fff6ea;border:1px solid #88653c;border-radius:8px;padding:9px;font:inherit;resize:vertical}
+#trial-panel .trial-check{grid-template-columns:18px auto;align-items:start;font-size:13px;line-height:1.45}
+#trial-panel input[type=checkbox]{width:16px;height:16px;accent-color:#ffc873}
+#trial-panel .trial-main{background:linear-gradient(#ffdb97,#edaa47);color:#23170b;font-weight:700}
+#trial-panel button{justify-content:center;min-height:40px}
+#trial-panel button:disabled{opacity:.55}
+#trial-panel details p,#case-log{overflow-wrap:anywhere;white-space:pre-wrap;max-height:32vh;overflow:auto}
+#case-log p{padding:10px;border-left:2px solid #f9be69;background:#ffffff08;margin-bottom:6px}
+#trial-panel label{font-size:14px}

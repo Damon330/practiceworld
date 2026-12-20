@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PracticeWorld · Discussion</title>
+<style>
+body{margin:3vw;background:#091621;color:#eff9ff;font:16px/1.5 system-ui}a{color:#51e3de}main{display:grid;grid-template-columns:2fr 1fr;gap:20px}canvas,aside{background:#102739;border-radius:18px;width:100%;min-width:0}canvas{aspect-ratio:1.5}textarea,button{font:inherit;border:1px solid #4e899f;padding:10px;border-radius:9px;background:#122f40;color:inherit}button{cursor:pointer;margin:3px}button:first-child{background:#56e2df;color:#071825}p{margin:6px 0}@media(max-width:800px){main{grid-template-columns:1fr}}
+</style><a href="./worlds.html">← PracticeWorld</a><h1></h1><p id="goal"></p><main><canvas></canvas><aside></aside></main>
+<script type="module">
+import * as T from "./assets/three.module.min.js";
+import {WorldCast,WorldActor} from "./world-actor.js?v=seat1";
+import {discussionPanel} from "./discussion.js";
+const id=new URLSearchParams(location.search).get("world"),profile=globalThis.practiceWorlds[id];
+if(profile?.engine!=="seminar"){document.querySelector("h1").textContent="Unknown world";throw Error("Unknown world")}
+document.querySelector("h1").textContent=profile.name;
+document.querySelector("#goal").textContent=profile.objective;
+const renderer=new T.WebGLRenderer({canvas:document.querySelector("canvas"),antialias:true});
+renderer.setSize(1200,800,false);
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1.5,.1,40),cast=new WorldCast(scene);
+scene.background=new T.Color(0x21384c);
+camera.position.set(0,1.5,Math.max(3,profile.actors.length*1.14));camera.lookAt(0,.95,0);
+const light=new T.DirectionalLight(0xffecd6,2);light.position.set(3,5,4);
+scene.add(light,new T.HemisphereLight(0xf5fbff,0x888899,1.7));
+const floor=new T.Mesh(new T.PlaneGeometry(24,24),new T.MeshStandardMaterial({color:0x415162}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+const positions={};
+for(const [i,a] of profile.actors.entries()){
+ const x=(i-(profile.actors.length-1)/2)*1.03;
+ positions[a.id]={x,z:.08*x*x};
+ cast.add(WorldActor,{profile:id,id:a.id,world:id});
+}
+let then=performance.now();
+renderer.setAnimationLoop(now=>{
+ const dt=Math.min(.06,(now-then)/1000);then=now;
+ for(const a of cast.members.values())a.update(dt,{...positions[a.id],viewer:positions[cast.speaker]&&cast.speaker!==a.id?positions[cast.speaker]:camera.position});
+ renderer.render(scene,camera);
+});
+discussionPanel(document.querySelector("aside"),id,()=>({cast,places:positions}));
+window.addEventListener("pagehide",()=>{cast.stop();renderer.setAnimationLoop(null);cast.dispose();renderer.dispose()},{once:true});
+</script></html>

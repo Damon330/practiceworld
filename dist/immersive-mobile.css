@@ -1,0 +1,34 @@
+.facility-directory { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin-top:.45rem; }
+.facility-directory button { min-width:0;min-height:42px;line-height:1.2;font-size:.78rem;padding:.45rem .5rem; }
+.facility-next { display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin-top:.45rem; }
+@media (pointer:coarse), (max-width:720px) {
+ .character-strip>.row { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.28rem; }
+ .character-strip button { font-size:.7rem;min-height:40px;text-align:center;padding:.28rem .35rem;line-height:1.15; }
+ .character-strip #scene-fullscreen { margin:0; }
+ .character-strip #touch-clean-view { border-color:#448592; }
+ #app:is(:fullscreen,.fullscreen-fallback) .character-strip { z-index:12; }
+ #app:is(:fullscreen,.fullscreen-fallback) .character-strip>.row { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ #app:is(:fullscreen,.fullscreen-fallback) :is(.nearby,.mini-map) { top:calc(max(.4rem,env(safe-area-inset-top)) + 5.9rem); }
+ #app:is(:fullscreen,.fullscreen-fallback) .game-view :is(.conversation-dock,#rack-dock),
+ #app:is(:fullscreen,.fullscreen-fallback) #lesson-console {
+  max-height:calc(100dvh - 6.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overscroll-behavior:contain;
+ }
+ #app:is(:fullscreen,.fullscreen-fallback):has(.conversation-dock,#rack-dock):not(.hud-hidden) #lesson-console { display:none; }
+ #app:is(:fullscreen,.fullscreen-fallback):not(.hud-hidden) :is(.mini-map,.nearby,.game-toast),
+ #app:is(:fullscreen,.fullscreen-fallback):has(.conversation-dock,#rack-dock) :is(.mini-map,.nearby,.game-toast) { display:none!important; }
+ #app .touch-hud .move-pad button { min-height:42px; }
+ #app:is(:fullscreen,.fullscreen-fallback) .touch-look { display:none; }
+ #app.touch-clean :is(#lesson-console,.nearby,.mini-map,.hardware-tag,.world-action,.game-toast,.game-help,.controls) { display:none!important; }
+ #app.touch-clean .character-strip { left:auto;right:max(.4rem,env(safe-area-inset-right));width:auto;padding:.2rem; }
+ #app.touch-clean .character-strip>.row { display:flex;width:auto; }
+ #app.touch-clean .character-strip button:not(#touch-clean-view) { display:none; }
+ #app.touch-clean .touch-hud { background:transparent; }
+}
+@media (orientation:landscape) and (max-height:540px){
+ #app:is(:fullscreen,.fullscreen-fallback) .character-strip>.row { grid-template-columns:repeat(6,minmax(0,1fr)); }
+ #app:is(:fullscreen,.fullscreen-fallback) :is(.nearby,.mini-map) { top:calc(max(.4rem,env(safe-area-inset-top)) + 3.35rem); }
+ #app:is(:fullscreen,.fullscreen-fallback) .game-view :is(.conversation-dock,#rack-dock),
+ #app:is(:fullscreen,.fullscreen-fallback) #lesson-console { max-height:calc(100dvh - 4.1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+}
+

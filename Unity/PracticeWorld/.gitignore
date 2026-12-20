@@ -1,0 +1,14 @@
+/Library/
+/Logs/
+/Temp/
+/UserSettings/
+/obj/
+/Builds/
+/*.log
+/Preview.png
+/*.slnx
+/Assets/Generated/*
+!/Assets/Generated/*.meta
+*.csproj
+*.sln
+.vs/

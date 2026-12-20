@@ -1,0 +1,37 @@
+.lesson-masthead {
+ position:relative;isolation:isolate;overflow:hidden;
+ background:linear-gradient(105deg,#0b2433,#091823);border:1px solid #355565;border-radius:16px;
+ padding:clamp(.8rem,2vw,1.45rem);margin:clamp(.8rem,2vw,1.5rem) 0 1rem;
+}
+.lesson-masthead .world-art {
+ position:absolute;inset:0 0 0 auto;width:min(54%,38rem);height:auto;aspect-ratio:auto;z-index:-1;
+ opacity:.69;mask-image:linear-gradient(90deg,transparent,black 46%);
+}
+.lesson-masthead .row { gap:.65rem; }
+.lesson-masthead .world-cta { min-height:2.1rem;padding:.24rem .7rem;font-size:.83rem; }
+.lesson-masthead .eyebrow { margin:0;color:#94eafa; }
+.lesson-masthead .lesson-heading {
+ max-width:48rem;font-size:clamp(1.55rem,3.6vw,3.5rem);margin:.55rem 0 0;
+ text-shadow:0 2px 12px #020b11;
+}
+.lesson-masthead p:not(.eyebrow) { margin:.65rem 0 0;max-width:44rem; }
+#app:has(.lesson-masthead) .lesson .scene-wrap {
+ border-color:#3c6b7a;background:#081721;box-shadow:0 12px 32px #020a10b0;
+}
+#app:has(.lesson-masthead) #lesson-console,
+#app:has(.lesson-masthead) > .panel {
+ background:linear-gradient(145deg,#122c3bef,#091922f5);
+ border-color:#365c6d;border-radius:16px;
+}
+#app:has(.lesson-masthead) #lesson-console :is(.course-pop,.quest-journal,.tour-panel,.incident,.note:not(.warn)) {
+ background:#102430;border-color:#315668;
+}
+#app:has(.lesson-masthead) #lesson-console :is(.evidence-inline,.instrument-head,.instrument-log) { border-color:#315668; }
+#app:has(.lesson-masthead) .character-strip { background:#0b202d;border-color:#315668; }
+#app:has(.lesson-masthead) .game-view .controls { background:#0b202d;border-color:#315668; }
+#app:is(:fullscreen,.fullscreen-fallback):has(.immersive-stage)>.lesson-masthead { display:none; }
+@media(max-width:720px){
+ .lesson-masthead .world-art { width:69%;opacity:.52; }
+ #app:has(.lesson-masthead) #lesson-console { padding:.65rem; }
+}
+

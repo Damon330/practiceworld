@@ -1,0 +1,18 @@
+{
+  "name": "practice-worlds",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "npm run build:home && esbuild src/mobile-hud.jsx --bundle --minify --format=esm --outfile=dist/mobile-hud.js --legal-comments=linked",
+    "build:home": "esbuild src/home.jsx --bundle --minify --format=esm --outfile=dist/home.js --legal-comments=linked --loader:.woff2=file"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "lucide-react": "^1.91.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "private": true
+}

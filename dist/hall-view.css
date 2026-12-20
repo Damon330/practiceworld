@@ -1,0 +1,69 @@
+/* High-contrast in-scene controls for the data-hall service bay. */
+.game-view {
+ --hud-edge:#347891;
+ --hud-glass:#071722f5;
+ --hud-light:#87eaff;
+}
+.game-view .mini-map,.game-view .nearby,.game-view .world-action,.game-view .hardware-tag {
+ background:var(--hud-glass);
+ border:1px solid var(--hud-edge);
+ color:#e6faff;
+}
+.game-view .mini-map { border-radius:10px; }
+.game-view .hardware-tag {
+ border-color:#61dfff;
+ border-radius:10px;
+ padding:.4rem .66rem;
+ box-shadow:0 0 17px #00aeff48, inset 0 0 9px #43ddff30;
+}
+.game-view .hardware-tag strong { color:var(--hud-light); }
+.game-view #rack-dock {
+ background:linear-gradient(145deg,#0f2633fa,#07141efc);
+ border:1px solid #4394ab;
+ border-radius:16px;
+ padding:.85rem;
+ box-shadow:0 15px 38px #000b,inset 0 0 22px #48b8df18;
+}
+#rack-dock>.row:first-child {
+ justify-content:space-between;
+ gap:.4rem;
+ padding-bottom:.65rem;
+ border-bottom:1px solid #36616f;
+}
+#rack-dock .rack-id {
+ color:#82e6ff;
+ letter-spacing:.1em;
+ font:700 .72rem ui-monospace,monospace;
+}
+#rack-dock .equipment-list { gap:.34rem; }
+#rack-dock :is(.equipment-list,.row) button:not(.primary) {
+ background:#142b38;
+ border-color:#446574;
+}
+#rack-dock .equipment-list button[aria-pressed=true] {
+ background:#103546;color:#a1efff;border-color:#6ce9ff;
+ box-shadow:inset 0 0 9px #36d6ff32;
+}
+#rack-dock p strong { color:#8de9ff; }
+#rack-dock .primary { min-height:2.25rem; }
+#rack-dock p[role=status]:empty { display:none; }
+.scene-wrap .character-strip { background:#0e1923;border-color:#355363; }
+.scene-wrap .character-strip button,.game-view .controls button { border-radius:9px; }
+@media (min-width:850px) and (pointer:fine) {
+ #app:has(.game-view #rack-dock) .game-view .hardware-tag:not([hidden]) { display:block!important; }
+ #app:is(:fullscreen,.fullscreen-fallback) .game-view #rack-dock {
+  bottom:max(4.45rem,env(safe-area-inset-bottom));
+  left:max(.85rem,env(safe-area-inset-left));
+  width:min(23rem,34vw);
+  max-height:calc(100dvh - 11rem);
+ }
+}
+@media (prefers-reduced-motion:reduce) {
+ .game-view #rack-dock,.game-view .hardware-tag { animation:none; }
+}
+
+@media (max-width:1100px) {
+ #app:not(:fullscreen):not(.fullscreen-fallback) .game-view #rack-dock {
+  position:relative;inset:auto;width:auto;max-height:none;margin:.45rem;animation:none;
+ }
+}

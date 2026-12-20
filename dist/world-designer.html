@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PracticeWorld · World designer</title>
+<style>
+body{max-width:950px;margin:4vh auto;padding:0 20px;background:#071620;color:#edfaff;font:16px/1.45 system-ui}a{color:#68e9ee}fieldset{background:#102634;border:1px solid #295569;border-radius:16px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:18px 0}legend{color:#6ae8e6;font-weight:600}label{display:grid;gap:5px;min-width:0}input,textarea,select,button{box-sizing:border-box;min-width:0;font:inherit;color:inherit;background:#071b2a;padding:10px;border:1px solid #487080;border-radius:8px}button{cursor:pointer}button[type=submit]{background:#73eee0;color:#071620}small{color:#aed0da}
+</style>
+<a href="./worlds.html">← PracticeWorld</a><h1>Design a discussion world</h1>
+<p>Create a 3D seminar with two to six participants. Each character can discuss the scenario. Equipment and assessment controls stay disabled.</p>
+<form>
+<fieldset><legend>Learning brief</legend>
+<label>World ID<input required pattern="[a-z][a-z0-9\-]{0,39}" name="id" placeholder="team-briefing"></label>
+<label>Title<input required maxlength="80" name="name"></label>
+<label>Teaching objective<textarea required maxlength="600" name="objective"></textarea></label>
+<label>Shared scenario and known facts<textarea required maxlength="800" name="scenario"></textarea></label></fieldset>
+<div id="roles"></div>
+<button type="button" id="add">Add participant</button> <button type="submit">Download world configuration</button>
+<p role="status"></p></form>
+<small>The first participant facilitates and wraps up the discussion. To register a downloaded file, place it in the project's worlds folder, run <code>node scripts/register-worlds.cjs</code> and publish the generated files. No personal information or secrets belong in a shared scenario.</small>
+<template><fieldset><legend>Participant</legend>
+<label>Actor ID<input name="id" required maxlength="40" pattern="[a-z][a-z0-9\-]{0,39}"></label>
+<label>Display name<input name="name" required maxlength="60"></label>
+<label>Role<input name="role" required maxlength="120"></label>
+<label>Character model<select name="model"><option value="eric">Eric · Formal</option><option value="quinn">Quinn · Workwear</option></select></label>
+<label>Speaking voice<select name="voice"><option>onyx</option><option>cedar</option><option>ash</option></select></label>
+<label>Personality and teaching style<textarea name="personality" required maxlength="500"></textarea></label>
+<label>Knowledge and viewpoint<textarea name="knowledge" required maxlength="600"></textarea></label>
+<button type="button">Remove participant</button></fieldset></template>
+<script src="./world-registry.js"></script>
+<script>
+const form=document.querySelector("form"),roles=document.querySelector("#roles"),statusLine=document.querySelector("[role=status]");
+function add(){
+ if(roles.children.length>=6)return;
+ const item=document.querySelector("template").content.firstElementChild.cloneNode(true);
+ item.querySelector("button").onclick=()=>{if(roles.children.length>2)item.remove();else statusLine.textContent="Keep at least two participants."};
+ roles.append(item);
+}
+document.querySelector("#add").onclick=add;add();add();
+const fields=group=>Object.fromEntries([...group.querySelectorAll("[name]")].map(el=>[el.name,el.value.trim()]));
+form.onsubmit=event=>{
+ event.preventDefault();
+ const world={...fields(form.querySelector("fieldset")),engine:"seminar",actors:[...roles.children].map(item=>({...fields(item),permissions:["discuss"]}))};
+ if(Object.hasOwn(practiceWorlds,world.id)||[world,...world.actors].some(item=>Object.hasOwn(Object.prototype,item.id)||Object.values(item).includes(""))||new Set(world.actors.map(a=>a.id)).size!==world.actors.length){
+ statusLine.textContent="Use a new world ID, unique actor IDs and fill all fields.";return;
+ }
+ const a=document.createElement("a");a.download=world.id+".json";a.href=URL.createObjectURL(new Blob([JSON.stringify(world,null,2)],{type:"application/json"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ statusLine.textContent="Configuration exported. Follow the registration steps below.";
+};
+</script></html>

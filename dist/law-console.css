@@ -1,0 +1,151 @@
+.reference-console.law-console {
+  --dc-bg:#110c08;
+  --dc-panel:#1d140d;
+  --dc-edge:#75502d;
+  --dc-accent:#f2c476;
+  --court-cyan:#39dff5;
+  color:#fff5e8;
+  background:radial-gradient(ellipse at 72% 4%,#302016 0%,transparent 58%),#110c08;
+}
+
+.law-console .dc-titlebar {
+  position:relative;
+  border-bottom-color:#a5713b;
+  background:
+    radial-gradient(ellipse 40% 125% at 64% -49%,#b97433b0,transparent 72%),
+    linear-gradient(146deg,transparent 56%,#8c502530 56.4%,#e7a96061 58%,#5a301c20 58.5%,transparent 68%),
+    linear-gradient(105deg,#301d0d,#171009 55%,#100d0a);
+  box-shadow:0 1px 14px #d88b3326,inset 0 1px #f4c37b2c;
+}
+.law-console .dc-titlebar :is(h1,b,.dc-wordmark svg) {color:#f4c685}
+.law-console .dc-titlebar .dc-wordmark {border-right-color:#8e6439}
+.law-console .dc-progress progress {
+  background:#0d2530;
+  border:1px solid #246071;
+  accent-color:var(--court-cyan);
+}
+.law-console .dc-progress progress::-webkit-progress-bar {background:#0d2530}
+.law-console .dc-progress progress::-webkit-progress-value {background:#29d4e9;box-shadow:0 0 7px #27dff1}
+
+.law-console .dc-rail {
+  border-color:#8a5b31;
+  background:radial-gradient(ellipse at top,#6440198a,transparent 38%),linear-gradient(163deg,#21140d,#120c08 65%,#422613);
+  box-shadow:inset 0 0 18px #dd96301f;
+}
+.law-console .dc-rail button:first-child {
+  color:#fff6e5;
+  border-color:#f3bd79;
+  background:#5a3619;
+  box-shadow:0 0 10px #ffb56468,inset 0 0 12px #ffcc7e55;
+}
+.law-console .advanced-toolbar {
+  justify-content:space-between;
+  border-color:#9a673a;
+  background:linear-gradient(90deg,#2a1a0b61,transparent 24%,#2b1c103d);
+  box-shadow:0 5px 13px -10px #ffc273a8;
+}
+.law-console .advanced-toolbar>button {
+  flex:1 0 auto;
+  justify-content:center;
+}
+.law-console .advanced-toolbar>button:not(:last-child) {border-right-color:#76502e;border-radius:0}
+.law-console .advanced-toolbar button span {white-space:nowrap}
+.law-console button:is(:hover,:focus-visible):enabled {
+  background:#472b17;
+  border-color:#dca460;
+  color:#fff8ed;
+}
+
+.law-console .dc-scene-row {margin-bottom:12px}
+.reference-console.law-console :is(.advanced-next-step,.advanced-location) {
+  border-color:#9e703e;
+  background:radial-gradient(ellipse at top left,#66421d80,transparent 68%),linear-gradient(100deg,#2d1f13,#15100b);
+  box-shadow:inset 0 1px 1px #ffe6b05c,inset 0 0 13px #d58d3440,0 0 9px #f1a84a25;
+}
+.law-console .advanced-next-step svg:first-child {color:var(--dc-accent)}
+.law-console .advanced-location strong {
+  color:#ffe4ad;
+  border:1px solid #306978;
+  background:#0b252d;
+  box-shadow:inset 0 0 8px #59d6e827;
+}
+.law-console .scene-wrap {display:flex;flex-direction:column;min-height:0;flex:1}
+.reference-console.law-console .game-view {
+  border:1px solid var(--court-cyan);
+  border-radius:13px;
+  background:#0b151b;
+  box-shadow:0 0 11px #27cced50,0 0 30px #09c6eb20;
+}
+.reference-console.law-console .game-view::after {
+  background:radial-gradient(ellipse at 53% 48%,transparent 60%,#050b111d);
+  box-shadow:inset 0 0 14px #42deef3d;
+}
+.law-console #game-canvas {display:block;width:100%;height:100%;object-fit:cover;filter:none}
+.law-console .game-view .nearby,.law-console .game-view .mini-map {
+  background-color:#07151ded;
+  border:1px solid #3298ab;
+  border-radius:9px;
+  box-shadow:0 0 9px #47dbf44d;
+  color:#f2fcff;
+}
+.law-console .game-view .nearby {padding:.46rem .68rem;white-space:normal;max-width:calc(100% - 9rem)}
+.law-console .game-help {
+  margin:5px 0 0;
+  border:1px solid #255368;
+  border-radius:8px;
+  padding:6px 10px;
+  background:#09161d;
+  color:#daedf1;
+}
+
+.law-console .dc-sidebar {
+  gap:13px;
+  scrollbar-color:#327587 #15110f;
+}
+.law-console :is(.dc-card,#lesson-console,.law-dialogue) {
+  border-color:#8c6138;
+  background:radial-gradient(ellipse at 30% 100%,#4c2e1844,transparent 70%),#18120e;
+  box-shadow:inset 0 -1px #efb76a37,0 2px 12px #0b0806a0;
+  color:#fff5e8;
+}
+.law-console .dc-card summary {
+  background:linear-gradient(180deg,#15313a,#0b1b23 58%,#101719);
+  border-bottom-color:#78512e;
+  box-shadow:inset 0 1px #86dae37a,inset 0 6px 14px #38bfd51c;
+  color:#f2fbff;
+}
+.law-console .dc-card summary svg {color:#ffe0a0}
+.law-console .dc-avatar-row {border-color:#705236}
+.law-console :is(.law-avatar,.dc-avatar-row span,.eyebrow,.muted,a) {color:#ebc58c}
+.law-console .law-avatar {display:grid;place-items:center;background:radial-gradient(#644019,#3d2411);box-shadow:0 0 14px #efa85232}
+.law-console :is(.dc-guide-summary,.transcript,.note,.tour-panel) {
+  background:#2d1c11;
+  border-color:#8d6039;
+  color:#fff5e8;
+}
+.law-console .dc-guide-summary {box-shadow:inset 0 -12px 22px #d1832a1c;margin:12px 0}
+.law-console .dc-guide-shortcuts {display:flex;gap:7px;flex-wrap:wrap}
+.law-console .dc-guide-shortcuts button {flex:1 1 auto;font-size:13px;padding:6px}
+.law-console .dc-guide-shortcuts svg {width:18px;height:18px;margin-right:4px}
+.law-console .dc-communication {min-height:0;flex:0 0 auto}
+.reference-console.law-console .dc-sidebar>.dc-communication {flex:0 0 auto}
+.law-console .dc-comms-actions {margin:2px 0 0}
+.reference-console.law-console .dc-comms-actions button {
+  border-color:#9a6d3e;
+  background:radial-gradient(ellipse at top,#6f431e54,transparent),#21170f;
+  box-shadow:inset 0 0 11px #c18d2f20;
+}
+.law-console .dc-comms-actions button svg {color:#ffd589}
+.law-console :is(.law-dialogue,#lesson-console) {padding:14px;border:1px solid #8c6138;border-radius:12px}
+.law-console :is(.law-dialogue,#lesson-console) button {border-color:#8e6741}
+.law-console #law-audio {max-width:100%}
+.law-console #law-audio-status:empty {display:none}
+@media (min-width:801px) and (min-height:480px) {
+  .law-console .scene-wrap>.game-view {flex:1 1 0;min-height:0;aspect-ratio:auto}
+}
+@media (max-width:800px) {
+  .law-console .advanced-toolbar>button {flex:0 1 auto}
+  .law-console .game-view .mini-map {display:none}
+  .law-console .game-view .nearby {max-width:90%}
+  .law-console :is(#lesson-console,.law-dialogue) {grid-column:1/-1}
+}

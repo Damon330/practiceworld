@@ -1,0 +1,113 @@
+:root {
+ --base:#101014; --panel:#17191f; --raised:#20232c; --well:#111319;
+ --line:#313744; --text:#f2f6fa; --muted:#b5bdca; --mint:#75d5ff;
+ --accent:#26bbff; --accent-hover:#79d7ff; --amber:#ffd592;
+}
+body { background:radial-gradient(ellipse at 82% 0%, #0d314650, transparent 52%),var(--base); }
+body>header { background:#15171d; }
+.logo,.entry-mark { background:#112938; color:var(--accent); }
+.nav [aria-current],button[aria-pressed=true],.equipment-list button[aria-pressed=true] {
+ background:#112d3e; color:#bdeaff; border-color:#377895;
+}
+button.primary,.character-strip button#open-talk,.world-action kbd { background:var(--accent);color:#071721; }
+button.primary:not(:disabled):hover,.character-strip button#open-talk:hover { background:var(--accent-hover);color:#071721; }
+button:not(:disabled):hover { background:#242e3a;border-color:#51829a; }
+:focus-visible { outline-color:var(--accent); }
+.entry-panel,.library-window { background:linear-gradient(145deg,#1b222bed,#15171df5);border-color:#3a5260; }
+.poster-copy { background:linear-gradient(155deg,#202b36,#171a21); }
+.poster-copy small,.poster-copy .poster-action,.course-pop a { color:var(--mint); }
+.note { border-inline-start-color:#4084aa; }
+.warn { border-color:#8a623a; }
+.npc-avatar.data,.transcript p.learner-message { background:#113147;color:#c3eeff; }
+#npc-dialog,#rack-dialog,#rack-dock,.conversation-dock { background:#191c25;border-color:#425568; }
+.world-action,.hardware-tag,.nearby,.mini-map,.game-toast { background:#151c27f5;border-color:#43637b; }
+.game-toast { border-inline-start-color:var(--accent); }
+#app:is(:fullscreen,.fullscreen-fallback) :is(.character-strip,.controls,.nearby,#lesson-console) {
+ background:#141b25f5;border-color:#43637b;
+}
+#app:has(.conversation-dock,.game-view #rack-dock) :is(.world-action,.hardware-tag,.game-toast) { display:none!important; }
+#app:is(:fullscreen,.fullscreen-fallback):has(.conversation-dock,.game-view #rack-dock) #lesson-console { display:none; }
+.touch-hud-host { display:none; }
+button.is-touch-action { touch-action:manipulation; }
+
+@media (pointer:coarse), (max-width:720px) {
+ body>header { margin:.5rem .55rem 0;padding:.4rem;gap:.3rem; }
+ body>header .nav { width:100%;flex-wrap:nowrap;gap:.15rem; }
+ .nav button { min-width:0;flex:1;padding:.48rem .16rem;text-align:center;font-size:.77rem; }
+ main { padding-inline:.65rem; }
+ .library-content .grid { grid-template-columns:1fr; }
+ .world-poster { display:grid;grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr); }
+ .world-poster canvas { height:100%;min-height:9rem; }
+ .poster-copy { padding:.65rem; }
+ .lesson,.split { grid-template-columns:minmax(0,1fr); }
+ .lesson-heading { font-size:clamp(1.5rem,5.5vw,2.4rem);margin-bottom:.7rem; }
+ .scene-wrap .controls,.scene-wrap .game-help { display:none; }
+ .character-strip { padding:.3rem .45rem;gap:.25rem; }
+ .character-strip>span { display:none; }
+ .character-strip>.row { gap:.3rem;width:100%; }
+ .character-strip button { min-height:2.35rem;padding:.3rem .52rem;font-size:.77rem; }
+ .character-strip #scene-fullscreen { margin-inline-start:auto; }
+ .nearby { top:.35rem;left:.35rem;max-width:70%;font-size:.73rem; }
+ .mini-map { top:.35rem;right:.35rem;width:3.25rem; }
+ .touch-hud-host { display:block; }
+ .touch-hud { padding:.55rem; background:#141922; }
+ .rotate-hint { display:flex;justify-content:space-between;align-items:center;gap:.55rem;margin-bottom:.45rem; }
+ .rotate-hint small { display:block; }
+ .rotate-hint>button { min-width:2.6rem;text-align:center; }
+ .touch-actions { display:flex;align-items:flex-end;justify-content:space-between;gap:.5rem; }
+ .move-pad { display:grid;grid-template-columns:repeat(3,2.75rem);grid-template-rows:repeat(2,2.75rem);gap:.22rem; }
+ .move-pad button { padding:0;text-align:center;font-size:1.2rem;touch-action:none;user-select:none;border-radius:13px; }
+ .move-pad button:active { background:#125174;border-color:var(--accent); }
+ .pad-w { grid-area:1 / 2; }
+ .pad-a { grid-area:2 / 1; }
+ .pad-s { grid-area:2 / 2; }
+ .pad-d { grid-area:2 / 3; }
+ .touch-interact { display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end; }
+ .touch-interact button { min-height:2.75rem;touch-action:manipulation;text-align:center; }
+ .touch-look { display:block;text-align:center;font-size:.72rem;margin-top:.3rem; }
+ .game-view:has(.conversation-dock,#rack-dock) .touch-hud-host { display:none; }
+ .game-view:has(.conversation-dock,#rack-dock) :is(.mini-map,.nearby) { visibility:hidden; }
+ .game-view :is(.conversation-dock,#rack-dock) {
+  position:relative;inset:auto;width:auto;max-height:68dvh;margin:.35rem;padding:.68rem;
+ }
+ #npc-dialog { max-height:calc(100dvh - 1rem);width:min(34rem,calc(100% - 1rem));padding:.75rem; }
+ #npc-dialog .inline input,.conversation-dock .inline input { font-size:16px; }
+ #app:is(:fullscreen,.fullscreen-fallback) .character-strip {
+  left:max(.4rem,env(safe-area-inset-left));right:max(.4rem,env(safe-area-inset-right));top:max(.4rem,env(safe-area-inset-top));
+  width:auto;max-width:none;
+ }
+ #app:is(:fullscreen,.fullscreen-fallback) .nearby { top:3.65rem;bottom:auto; }
+ #app:is(:fullscreen,.fullscreen-fallback) .mini-map { top:3.65rem;right:.45rem;left:auto; }
+ #app:is(:fullscreen,.fullscreen-fallback) .touch-hud-host {
+  position:absolute;z-index:6;left:max(.55rem,env(safe-area-inset-left));right:max(.55rem,env(safe-area-inset-right));bottom:max(.55rem,env(safe-area-inset-bottom));pointer-events:none;
+ }
+ #app:is(:fullscreen,.fullscreen-fallback) .touch-hud { background:none;padding:0; }
+ #app:is(:fullscreen,.fullscreen-fallback) .touch-hud button { pointer-events:auto; }
+ #app:is(:fullscreen,.fullscreen-fallback) .touch-look { text-shadow:0 1px 4px #000;color:#fff; }
+ #app:is(:fullscreen,.fullscreen-fallback) .game-view :is(.conversation-dock,#rack-dock),
+ #app:is(:fullscreen,.fullscreen-fallback) #lesson-console {
+  position:fixed;z-index:8;inset:auto max(.5rem,env(safe-area-inset-right)) max(.5rem,env(safe-area-inset-bottom)) max(.5rem,env(safe-area-inset-left));
+  width:auto;max-height:calc(100dvh - 4.4rem);margin:0;
+ }
+ #app:is(:fullscreen,.fullscreen-fallback):not(.hud-hidden) :is(.world-action,.hardware-tag,.touch-look) { display:none!important; }
+ #app:is(:fullscreen,.fullscreen-fallback) .game-toast { top:auto;bottom:7.4rem;z-index:6;font-size:.78rem; }
+}
+@media (orientation:landscape) and (max-height:540px) {
+ #app:is(:fullscreen,.fullscreen-fallback) .game-view :is(.conversation-dock,#rack-dock),
+ #app:is(:fullscreen,.fullscreen-fallback) #lesson-console { left:auto;width:min(25rem,62vw); }
+ .move-pad { grid-template-columns:repeat(3,2.6rem);grid-template-rows:repeat(2,2.6rem); }
+}
+@media (prefers-reduced-motion:reduce) {
+ .entry-panel,.library-window,.touch-hud-host { animation:none; }
+}
+
+.touch-mode { display:none; }
+@media (pointer:coarse), (max-width:720px) {
+ .touch-mode { display:inline-block; }
+ .touch-interact { max-width:59%; }
+ .touch-interact button { padding-inline:.55rem; }
+}
+@media(max-width:360px){
+ .move-pad { grid-template-columns:repeat(3,2.4rem);grid-template-rows:repeat(2,2.4rem); }
+ .touch-interact button { min-height:2.4rem; }
+}
