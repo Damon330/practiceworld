@@ -1,5 +1,6 @@
 export function makeDraggable(node) {
-  const key = 'ada-position';
+  let key = 'ada-position';
+  let mode = 'bubble';
   const handle = node.querySelector('button');
   let saved, drag;
   try {
@@ -14,6 +15,21 @@ export function makeDraggable(node) {
   }
   function restore() {
     const board = document.querySelector('.paper').getBoundingClientRect();
+    if (mode !== 'bubble' && !saved) {
+      const wide = innerHeight <= 540 && innerWidth > innerHeight;
+      const intro = mode === 'intro';
+      const size = Math.min(
+        board.width * (wide && intro ? 0.27 : 0.76),
+        board.height * (intro && !wide ? 0.4 : 0.64),
+        intro ? 300 : 470,
+      );
+      place(
+        board.x + board.width * (wide && intro ? 0.18 : 0.5) - size / 2,
+        board.y + board.height * (intro && !wide ? 0.28 : 0.46) - size / 2,
+        size,
+      );
+      return;
+    }
     const size = saved?.size || clamp(innerWidth * 0.145, 100, Math.min(208, innerHeight * 0.26));
     const w = Math.min(size, Math.min(innerWidth, innerHeight) - 40);
     if (Number.isFinite(saved?.fx) && Number.isFinite(saved?.fy)) {
@@ -79,4 +95,13 @@ export function makeDraggable(node) {
   };
   addEventListener('resize', restore);
   new ResizeObserver(restore).observe(document.querySelector('.paper'));
+  return function layout(next) {
+    mode = next;
+    key = next === 'bubble' ? 'ada-position' : 'ada-' + next;
+    saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(key));
+    } catch {}
+    restore();
+  };
 }

@@ -26,10 +26,28 @@ async function stream(body, signal, receive) {
 
 // Store only the drawing instructions and progress. Voice and video stay live.
 export class Lesson {
-  constructor({ board, agent, context, session, update, loading, step, title, caption, complete, fail }) {
+  constructor({
+    board,
+    agent,
+    context,
+    session,
+    update,
+    loading,
+    step,
+    title,
+    caption,
+    complete,
+    fail,
+    curriculum,
+    present,
+    finished,
+  }) {
     Object.assign(this, {
       board,
       agent,
+      curriculum,
+      present,
+      finished,
       context,
       session,
       update,
@@ -60,11 +78,15 @@ export class Lesson {
   }
   stop() {
     this.controller.abort();
+    this.detach();
+    this.board.paused = false;
+    this.board.instant = false;
+    this.board.clear();
+  }
+  detach() {
     this.agent?.off('turnStart', this.onStart);
     this.agent?.off('turnEnd', this.onEnd);
     this.agent?.off('interrupted', this.onEnd);
-    this.board.paused = false;
-    this.board.clear();
   }
   pause(value) {
     this.paused = value;
@@ -80,6 +102,7 @@ export class Lesson {
   }
   input(text) {
     if (this.paused || this.signal.aborted || this.grading) return;
+    if (!this.curriculum) return;
     if (this.checking) this.answer = text;
     else {
       this.questions.push(text);
@@ -127,6 +150,9 @@ export class Lesson {
     if (this.repeat && !this.interrupted) await this.speak(message, fallback);
   }
   async draw(item, index) {
+    await this.ready();
+    this.present(item);
+    this.board.instant = item.display === 'diagram';
     const prefix = index == null ? 'Follow-up' : 'Board step ' + (index + 1);
     await this.speak(
       prefix +
@@ -134,7 +160,7 @@ export class Lesson {
         item.title +
         '. ' +
         item.say +
-        ' Explain just this in your own words in 1–2 sentences while it is drawn. ' +
+        ' Explain just this in your own words in 1–2 sentences as the learner follows along. ' +
         (this.checking
           ? 'Ask the check question, then listen. Wait for the feedback message before commenting.'
           : ''),
@@ -147,7 +173,7 @@ export class Lesson {
     while (this.questions.length) {
       await this.ready();
       const question = this.questions.shift();
-      this.loading('Ada is drawing an answer…');
+      this.loading('Checking against the lesson…');
       const answer = [];
       const snapshot = [...board.objects.values()].map((o) => o.op);
       try {
@@ -156,6 +182,7 @@ export class Lesson {
             topic: session.topic,
             context: this.context,
             mode: 'continue',
+            curriculum: { ...this.curriculum, step: session.steps[session.index]?.title },
             question,
             board: board.getState(),
           },
@@ -165,18 +192,25 @@ export class Lesson {
           },
         );
         this.loading('');
+        if (!answer.length) await this.redirect();
         for (const item of answer) await this.draw(item, null);
         await delay(900);
         await this.ready();
         await restore(board, snapshot);
       } catch (e) {
         this.signal.throwIfAborted();
-        showError('Couldn’t draw that answer. Returning to the lesson.');
-        this.agent?.notify('Answer this briefly aloud without drawing: ' + question, true);
+        showError('Couldn’t check that question. Returning to the lesson.');
+        await this.redirect();
       } finally {
         if (!this.signal.aborted) this.loading('');
       }
     }
+  }
+  async redirect(check = '') {
+    const focus = this.session.steps[this.session.index]?.title || this.curriculum.lesson;
+    const text = check ? 'Let’s return to our check. ' + check : 'Let’s come back to ' + focus + '.';
+    this.caption(text);
+    await this.speak('Redirect. Say only this short reminder, without answering the tangent: ' + text, text);
   }
   async run() {
     const s = this.session;
@@ -193,14 +227,18 @@ export class Lesson {
             ? ' Continue from the following completed steps on the board. Do not repeat them. Use new object IDs. ' +
               previous.map((i) => i.title).join(', ')
             : '');
-        stream({ topic, context: this.context, board: snapshotFor(previous) }, this.signal, (item) => {
-          if (this.signal.aborted) return;
-          if (item.type === 'title') {
-            s.title = item.title;
-            this.title(s.title);
-          }
-          if (item.type === 'step') s.steps.push(item);
-        })
+        stream(
+          { topic, curriculum: this.curriculum, context: this.context, board: snapshotFor(previous) },
+          this.signal,
+          (item) => {
+            if (this.signal.aborted) return;
+            if (item.type === 'title') {
+              s.title = item.title;
+              this.title(s.title);
+            }
+            if (item.type === 'step') s.steps.push(item);
+          },
+        )
           .then(() => {
             if (!this.signal.aborted) {
               s.finished = true;
@@ -218,12 +256,12 @@ export class Lesson {
         if (this.failure) throw this.failure;
         if (this.questions.length) await this.respond();
         const item = s.steps[s.index];
-        if (!item || (!s.finished && !item.check && s.steps.length === s.index + 1)) {
+        if (!item || (!s.finished && s.steps.length === s.index + 1)) {
           if (s.finished) break;
           await delay(100);
           continue;
         }
-        this.checking = (s.finished && s.index === s.steps.length - 1) || !!item.check;
+        this.checking = !!this.curriculum && s.finished && s.index === s.steps.length - 1;
         this.loading('');
         this.step(s.index, s.steps.length, s.finished, item.title);
         this.presenting = true;
@@ -243,6 +281,11 @@ export class Lesson {
         if (s.index === s.steps.length && !s.finished) this.loading('Preparing the next step…');
       }
       this.signal.throwIfAborted();
+      if (!this.curriculum) {
+        this.loading('');
+        this.finished();
+        return;
+      }
       const final = s.steps[s.index];
       if (!final) throw Error('Incomplete lesson. Try again.');
       const question = final.check || final.say;
@@ -259,7 +302,18 @@ export class Lesson {
         this.loading('Checking your answer…');
         try {
           const context = s.steps.map((i) => i.say).join('\n') + '\n' + this.context;
-          const { r, data } = await api('/api/plan', { question, answer, context }, this.signal);
+          const { r, data } = await api(
+            '/api/plan',
+            { question, answer, context, curriculum: this.curriculum },
+            this.signal,
+          );
+          if (r.ok && data.attempted !== true) {
+            this.loading('');
+            this.answer = null;
+            await this.redirect(question);
+            this.grading = false;
+            continue;
+          }
           if (!r.ok || typeof data.correct !== 'boolean') throw Error();
           this.loading('');
           this.caption(data.feedback);
