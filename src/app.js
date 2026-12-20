@@ -1,3 +1,5 @@
+import { Jobs, toolError, courseFocus } from '../lib/classroom.js';
+import { teachFrame, controlFrame } from './presentation.js';
 import { createClient } from '@keyframelabs/sdk';
 import { bindAgentToSession, startMicrophone } from '@keyframelabs/elements';
 import { marked } from 'marked';
@@ -57,7 +59,83 @@ let muted = false,
 const history = []; // recent conversation lines, sent as context to the generators
 
 const whiteboard = new Whiteboard(ui.wb);
-makeDraggable(ui.ada);
+const positionAda = makeDraggable(ui.ada);
+const jobs = new Jobs();
+const presentation = $('presentation');
+let previousDisplay,
+  displayPaused = false;
+function surface(kind, intro = false) {
+  ui.app.dataset.surface = kind;
+  $('dismiss').hidden = !!course || kind === 'voice';
+  presentation.hidden = true;
+  presentation.replaceChildren();
+  ui.boardClear.hidden = kind !== 'board';
+  if (!intro) ui.boardEmpty.hidden = true;
+  positionAda(kind === 'voice' ? (intro ? 'intro' : 'voice') : 'bubble');
+}
+function cardFor(kind, title) {
+  const card = document.createElement('article');
+  card.className = 'card card-' + kind;
+  card.innerHTML =
+    '<header><span class="tag"></span><h3></h3><div class="actions"></div></header><div class="body"></div>';
+  card.querySelector('.tag').textContent = kind;
+  card.querySelector('h3').textContent = title || '';
+  return card;
+}
+function presentDisplay(item) {
+  const { kind, title, data } = item;
+  surface(kind);
+  ui.lessonTitle.textContent = title;
+  const card = cardFor(kind, title);
+  presentation.hidden = false;
+  presentation.append(card);
+  if (kind === 'code') showCode(card, data);
+  else showFrame(card, data.html);
+  displayPaused = false;
+  if (paused) playback('pause');
+}
+function playback(action) {
+  const frame = presentation.querySelector('iframe');
+  if (!controlFrame(frame, action)) return false;
+  if (['pause', 'play', 'replay'].includes(action)) displayPaused = action === 'pause';
+  const toggle = presentation.querySelector('[data-playback]');
+  if (toggle) toggle.textContent = displayPaused ? 'Play' : 'Pause';
+  return true;
+}
+function cancelQuick() {
+  jobs.cancel('display');
+  active?.stop();
+  active = null;
+  lesson = {};
+  ui.steps.hidden = true;
+  loading('');
+  whiteboard.clear();
+}
+function returnToAda() {
+  if (course) return;
+  cancelQuick();
+  surface('voice');
+  ui.lessonTitle.textContent = 'Quick lesson';
+  setPanel(false);
+  agent?.notify('The learner is back in conversation mode. No display is open.');
+}
+$('dismiss').onclick = returnToAda;
+function presentStep(item) {
+  if (item.emotion) agent?.react?.(item.emotion);
+  if (!course) return;
+  if (item.display === 'code' && item.code) {
+    presentDisplay({ kind: 'code', title: item.title, data: { language: 'plaintext', code: item.code } });
+  } else
+    surface(
+      item.display === 'voice'
+        ? 'voice'
+        : item.display === 'diagram'
+          ? 'diagram'
+          : item.display === 'animation'
+            ? 'animation'
+            : 'board',
+    );
+}
 
 // ---------- Side panel: notes, code, animations ----------
 let unseen = 0;
@@ -133,11 +211,18 @@ function showFrame(card, html) {
   // cookies, forms, pop-ups or top-level navigation.
   frame.setAttribute('sandbox', 'allow-scripts');
   frame.setAttribute('title', card.querySelector('h3').textContent);
-  frame.srcdoc = html;
-  body.appendChild(frame);
-  addAction(card, 'Replay', () => {
-    frame.srcdoc = html;
+  frame.srcdoc = teachFrame(html);
+  frame.addEventListener('load', () => {
+    if (paused || displayPaused || matchMedia('(prefers-reduced-motion: reduce)').matches) playback('pause');
   });
+  body.appendChild(frame);
+  if (card.classList.contains('card-animation') || card.classList.contains('card-simulation')) {
+    addAction(card, 'Back', () => playback('back'));
+    const toggle = addAction(card, 'Pause', () => playback(displayPaused ? 'play' : 'pause'));
+    toggle.dataset.playback = 'true';
+    addAction(card, 'Next', () => playback('next'));
+  }
+  addAction(card, 'Replay', () => playback('replay'));
   addAction(card, 'Full screen', () => body.requestFullscreen?.());
 }
 
@@ -148,39 +233,38 @@ function addAction(card, label, fn) {
   b.textContent = label;
   b.onclick = () => fn(b);
   card.querySelector('.actions').appendChild(b);
+  return b;
 }
 
-async function createVisual({ kind, title, request }) {
-  const owner = agent;
-  const card = addCard(kind, title);
-  card.classList.add('pending');
-  card.querySelector('.body').innerHTML =
-    `<div class="making"><span class="spinner"></span>Making the ${kind}…</div>`;
-  try {
-    const { r, data } = await api('/api/generate', { kind, request, context: history.slice(-8).join('\n') });
-    if (owner !== agent || !card.isConnected) return;
-    if (!r.ok) throw new Error(data.error || data.message || `HTTP ${r.status}`);
-    card.classList.remove('pending');
-    if (kind === 'code') showCode(card, data);
-    else showFrame(card, data.html);
-    requestAnimationFrame(() => card.scrollIntoView({ behavior: 'auto', block: 'start' }));
-    agent?.notify(
-      `The ${kind} "${title}" is now in the side panel. Briefly point the learner to it and explain what to notice.`,
-      true,
-    );
-  } catch (err) {
-    if (owner !== agent || !card.isConnected) return;
-    card.classList.remove('pending');
-    card.classList.add('failed');
-    card.querySelector('.body').innerHTML =
-      `<div class="making">Couldn't make this: ${escapeHtml(err.message)}</div>`;
-    agent?.notify(
-      `Making the ${kind} "${title}" failed (${err.message}). Apologise briefly and explain it in words instead.`,
-      true,
-    );
-  }
+async function createVisual({ kind, title, request }, signal) {
+  const { r, data } = await api(
+    '/api/generate',
+    { kind, request, context: history.slice(-8).join('\n') },
+    signal,
+  );
+  signal.throwIfAborted();
+  if (!r.ok || !(kind === 'code' ? data.code : data.html)) throw Error('Display unavailable');
+  loading('');
+  const item = { kind, title: title || kind, data };
+  previousDisplay = item;
+  presentDisplay(item);
+  const card = cardFor(kind, item.title);
+  card.dataset.kind = kind === 'code' ? 'code' : 'visual';
+  ui.board.append(card);
+  selectCards(card.dataset.kind);
+  addAction(card, 'Show', () => {
+    cancelQuick();
+    setPanel(false);
+    previousDisplay = item;
+    presentDisplay(item);
+  });
+  agent?.notify(
+    'The ' +
+      kind +
+      ' is now on the main display. Explain what to notice without repeating previous material.',
+    !paused,
+  );
 }
-
 function clearCards() {
   ui.board.querySelectorAll('.card').forEach((c) => c.remove());
   selectCards('note');
@@ -217,8 +301,7 @@ let listening = false,
   active,
   connection,
   paused = false,
-  limit,
-  pendingTopic;
+  limit;
 function setStatus(text, mode = 'idle') {
   ui.status.querySelector('b').textContent = text;
   ui.status.dataset.mode = mode;
@@ -238,7 +321,8 @@ function clearWhiteboard() {
 }
 function teachOnWhiteboard(topic, { context = '' } = {}) {
   if (active) return;
-  boardShown(true);
+  surface(course ? 'voice' : 'board');
+  if (!course) boardShown(true);
   if (!lesson.session) lesson.session = { topic, steps: [], index: 0, finished: false };
   persist();
   agent?.notify(
@@ -250,10 +334,20 @@ function teachOnWhiteboard(topic, { context = '' } = {}) {
     agent,
     board: whiteboard,
     session: lesson.session,
+    curriculum: course ? courseFocus(course, lesson) : null,
+    present: presentStep,
+    finished: () => {
+      active.detach();
+      active = null;
+      ui.steps.hidden = true;
+      agent?.notify(
+        'Demonstration finished. Return to open conversation. Keep this drawing until dismissed.',
+      );
+    },
     context,
     update: persist,
     loading,
-    title: (title) => (ui.lessonTitle.textContent = title),
+    title: (title) => (ui.lessonTitle.textContent = course ? lesson.title : title),
     step: (i, length, finished, title) => {
       renderSteps(i, length, finished);
       ui.stepTitle.textContent = title;
@@ -267,28 +361,65 @@ function teachOnWhiteboard(topic, { context = '' } = {}) {
       stop();
       complete();
     },
-    fail: (message) => stop(message),
+    fail: (message) => {
+      if (course) return stop(message);
+      returnToAda();
+      showError(message);
+      agent?.notify('The drawing was unavailable. Explain in words.', true);
+    },
   });
   if (paused) active.pause(true);
   return active.run();
 }
-function handleTool(name, args) {
+function handleTool(name, args = {}) {
+  const problem = toolError(name, args, course);
+  if (problem) return { error: problem };
+  if (name === 'get_classroom_state')
+    return {
+      surface: ui.app.dataset.surface,
+      title: ui.lessonTitle.textContent,
+      curriculum: course ? courseFocus(course, lesson) : null,
+      step: ui.steps.hidden ? null : ui.stepTitle.textContent,
+      pending: jobs.pending,
+      paused: paused || displayPaused,
+      previous: previousDisplay?.kind,
+      notes: ui.app.dataset.panel === 'open',
+    };
+  if (name === 'control_display') {
+    if (args.action === 'conversation') returnToAda();
+    else if (args.action === 'previous') {
+      if (!previousDisplay) return { error: 'No saved display' };
+      cancelQuick();
+      presentDisplay(previousDisplay);
+    } else if (!playback(args.action)) return { error: 'No animation is open' };
+    return { ok: true, surface: ui.app.dataset.surface };
+  }
   if (name === 'teach_on_whiteboard') {
     if (!args.topic) return { error: 'Topic required' };
-    if (active || course)
-      return { ok: true, status: 'A lesson is underway. Wait for the next board message.' };
-    clearTimeout(pendingTopic);
+    cancelQuick();
     const first = listening;
     teachOnWhiteboard(String(args.topic), { context: history.slice(-8).join('\n') });
     active.skipInitial = first;
-    return { ok: true, status: 'Preparing the lesson. Wait for board steps.' };
+    return { ok: true, status: 'Preparing the requested illustration. Wait for board steps.' };
+  }
+  if (name === 'create_visual') {
+    cancelQuick();
+    surface('voice');
+    loading('Preparing ' + args.kind + '…');
+    $('dismiss').hidden = false;
+    return jobs.start(
+      'display',
+      (signal) => createVisual(args, signal),
+      () => {
+        returnToAda();
+        showError('That display couldn’t load. You can keep talking to Ada.');
+        agent?.notify('The display could not be prepared. Explain briefly in words instead.', true);
+      },
+    );
   }
   if (name === 'write_on_board') writeNote(args);
-  else if (name === 'create_visual' && ['code', 'animation', 'diagram'].includes(args.kind))
-    createVisual(args);
-  else if (name === 'clear_board') {
-    if (!active) clearWhiteboard();
-  } else return { error: 'Unknown tool' };
+  else if (name === 'clear_board') returnToAda();
+  else return { error: 'Unknown tool' };
   return { ok: true };
 }
 function transcript({ role, text }) {
@@ -313,14 +444,17 @@ function transcript({ role, text }) {
       active.skipInitial = false;
       return;
     }
-    active.input(text);
-  } else if (!course) {
-    clearTimeout(pendingTopic);
-    if (!/^(hi|hello|hey|thanks|thank you|yes|ok)[.!? ]*$/i.test(text)) {
-      pendingTopic = setTimeout(() => {
-        if (!active && agent) teachOnWhiteboard(text);
-      }, 3000);
+    if (!course) {
+      active.detach();
+      active.controller.abort();
+      whiteboard.token++;
+      whiteboard.hidePen();
+      active = null;
+      loading('');
+      ui.steps.hidden = true;
+      return;
     }
+    active.input(text);
   }
 }
 function controls() {
@@ -335,6 +469,7 @@ function controls() {
   icons();
 }
 function showIntro(reason) {
+  surface('voice', true);
   boardShown(false);
   ui.steps.hidden = true;
   loading('');
@@ -377,7 +512,8 @@ function stop(reason) {
   connection = null;
   starting = false;
   clearInterval(tick);
-  clearTimeout(pendingTopic);
+  jobs.clear();
+  previousDisplay = null;
   active?.stop();
   active = null;
   whiteboard.clear();
@@ -396,9 +532,11 @@ function stop(reason) {
   old?.close().catch(() => {});
   $('play-media').hidden = true;
   ui.video.srcObject = ui.audio.srcObject = null;
+  displayPaused = false;
   ui.ada.dataset.live = ui.ada.dataset.speaking = 'false';
   listening = paused = muted = false;
   setPanel(false);
+  if (!course) lesson = {};
   if (lesson) showIntro(reason);
 }
 function timer() {
@@ -600,7 +738,7 @@ async function start() {
       voice: s.openai.voice,
       inputSampleRate: 16000,
       accessCode,
-      course: !!(course || lesson.session),
+      course: !!course,
     });
     signal.throwIfAborted();
     const videoTimeout = setTimeout(() => {
@@ -612,6 +750,7 @@ async function start() {
     }, 25000);
     signal.addEventListener('abort', () => clearTimeout(videoTimeout), { once: true });
     ui.start.hidden = true;
+    surface('voice');
     ui.stop.textContent = 'End lesson';
     ui.stop.hidden = false;
     ui.timer.hidden = false;
@@ -621,7 +760,7 @@ async function start() {
     setStatus('Listening', 'live');
     tick = setInterval(timer, 1000);
     timer();
-    if (!signal.aborted && (course || lesson.session)) {
+    if (!signal.aborted && course) {
       teachOnWhiteboard(lesson.session?.topic || lesson.title + ' — ' + lesson.goal, {
         context: course ? lessonText(course, lesson) : '',
       });
@@ -629,7 +768,10 @@ async function start() {
   } catch (e) {
     if (signal.aborted) return;
     if (phase === 'relay') {
-      fail('Voice connection blocked', 'The browser couldn’t reach the voice relay. No avatar session was started. Check your connection and retry.');
+      fail(
+        'Voice connection blocked',
+        'The browser couldn’t reach the voice relay. No avatar session was started. Check your connection and retry.',
+      );
     } else if (phase === 'microphone') {
       const reason =
         e.name === 'NotFoundError'
@@ -678,6 +820,7 @@ ui.mic.onclick = () => {
 $('pause').onclick = () => {
   paused = !paused;
   active?.pause(paused);
+  playback(paused ? 'pause' : 'play');
   ui.ada.dataset.speaking = 'false';
   controls();
   setStatus(paused ? 'Paused · timer runs' : muted ? 'Muted' : 'Listening', paused ? 'idle' : 'live');

@@ -1,0 +1,140 @@
+#app[data-surface='voice'] .paper {
+  background: radial-gradient(ellipse at 50% 38%, #e6edff, #f6f8ff 60%, white);
+}
+#app:not([data-surface='board']):not([data-surface='diagram']):not([data-surface='animation']) .paper.dots {
+  background-image: none;
+}
+#app[data-surface='voice'] .paper.dots {
+  background-image: radial-gradient(ellipse at 50% 38%, #e6edff, #f6f8ff 65%, white);
+}
+#app[data-surface='voice'] #board-empty {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px 15px 5vh;
+}
+#app[data-surface='voice'] #board-empty h1 {
+  font: 700 clamp(23px, 3vw, 38px) var(--heading);
+  margin: 4px auto;
+}
+#app[data-surface='voice'] #start-btn {
+  margin: 14px auto 10px;
+}
+#app[data-surface='voice'] #intro {
+  font-size: 24px;
+}
+#app[data-surface='voice'] #whiteboard {
+  visibility: hidden;
+}
+#app[data-surface='voice'] #board-clear,
+#app:not([data-surface='board']) .tools:after {
+  display: none;
+}
+#app[data-surface='voice'] .captions {
+  grid-row: 3;
+}
+#app[data-surface='voice'] #board-loading {
+  top: auto;
+  bottom: 12%;
+  max-width: 90%;
+}
+#presentation {
+  min-height: 0;
+  padding: 10px 20px;
+  overflow: auto;
+  grid-row: 2;
+  position: relative;
+}
+#presentation .card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  animation: none;
+}
+#presentation .body {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+#presentation iframe {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+#presentation .body pre {
+  max-height: none;
+}
+#presentation .body code {
+  font-size: clamp(14px, 1.3vw, 22px);
+  line-height: 1.65;
+}
+#presentation header {
+  flex-wrap: wrap;
+  padding-right: min(17vw, 230px);
+}
+#presentation header h3 {
+  min-width: 110px;
+}
+#presentation .actions {
+  gap: 6px;
+}
+#presentation .mini {
+  padding: 8px 11px;
+}
+#presentation .card-code pre {
+  padding: 18px;
+}
+#dismiss {
+  font-size: 13px;
+  padding: 7px 12px;
+}
+#app:has(#presentation:not([hidden])) #whiteboard {
+  display: none;
+}
+#app:has(#presentation:not([hidden])) .paper {
+  background: white;
+}
+#app:has(#presentation:not([hidden])) .tools:after {
+  display: none;
+}
+#app[data-surface='voice'] #board-empty:has(#start-btn[hidden]) {
+  display: none;
+}
+#app[data-surface='voice'] .tools {
+  align-self: start;
+  z-index: 1;
+  pointer-events: none;
+}
+#app[data-surface='voice'] .tools button {
+  pointer-events: auto;
+}
+@media (max-width: 680px) {
+  #presentation {
+    padding: 6px;
+  }
+  #presentation header {
+    min-height: 85px;
+    padding-right: 100px;
+  }
+  #presentation .actions {
+    flex-wrap: wrap;
+  }
+  #presentation .mini {
+    padding: 5px;
+  }
+  #app[data-surface='voice'] #board-empty {
+    padding-bottom: 6vh;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #app[data-surface='voice'] #board-empty {
+    padding: 6px 12px 6px 36%;
+    align-items: center;
+  }
+  #app[data-surface='voice'] #board-empty h1 {
+    font-size: 23px;
+  }
+  #app[data-surface='voice'] #start-btn {
+    margin: 5px auto;
+  }
+}

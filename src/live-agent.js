@@ -192,6 +192,11 @@ export class LiveTutorAgent extends BaseAgent {
   }
 
   // ---------- Backend (board tools) ----------
+  react(emotion) {
+    if (!EMOTIONS.includes(emotion)) return {error:'Unknown emotion'};
+    this.events.emit('emotion', emotion);
+    return {ok:true};
+  }
   onBackendEvent(delegationId, ev) {
     if (ev.type === 'response.output_item.done' && ev.item?.type === 'function_call') {
       const { name, call_id: callId } = ev.item;
@@ -200,8 +205,7 @@ export class LiveTutorAgent extends BaseAgent {
       let result;
       if (name === 'set_emotion') {
         const e = String(args.emotion || '').toLowerCase();
-        if (EMOTIONS.includes(e)) { this.events.emit('emotion', e); result = { ok: true }; }
-        else result = { error: 'Unknown emotion' };
+        result = this.react(e);
       } else {
         try { result = this.onToolCall(name, args) ?? { ok: true }; }
         catch (err) { result = { error: err.message }; }
@@ -213,7 +217,7 @@ export class LiveTutorAgent extends BaseAgent {
     if (ev.type === 'response.completed' || ev.type === 'response.incomplete') {
       // All of this response's tool results are in: let the backend finish its reply.
       if (this.calls.get(delegationId)) {
-        this.calls.set(delegationId, 0);
+        this.calls.delete(delegationId);
         this.send({ type: 'response.create' });
       }
       return;

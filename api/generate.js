@@ -14,8 +14,7 @@ Reply with ONE complete HTML document in a \`\`\`html fenced block and nothing e
 Rules:
 - It is shown in an iframe about 720x460 px; make it fill 100% width and height and scale to fit.
 - Light theme: white background #ffffff, text #1f2430, accent colours #4f46e5, #10b981, #f59e0b.
-- Plain JavaScript, CSS and SVG or <canvas>. You may load libraries only from
-  https://cdnjs.cloudflare.com or https://cdn.jsdelivr.net (for example GSAP).
+- Plain JavaScript, CSS and SVG or <canvas>. Use no external libraries.
 - Start playing on load, loop or end on a clear final frame, and include a small Replay button.
 - Label things clearly with short captions that explain each step.
 - No external images, fonts, alert(), prompt(), forms or network requests.`,
@@ -29,11 +28,17 @@ Rules:
 - No external images, fonts, scripts from other sites, alert() or network requests.`,
 };
 
+SYSTEM.chart = SYSTEM.diagram + ' Use a chart with labelled axes and units. Never invent data.';
+SYSTEM.simulation = SYSTEM.animation + ' Make a simulation with labelled controls for changing the parameters.';
+for (const kind of ['simulation','animation']) {
+  SYSTEM[kind] += ' Use the Web Animations API or CSS animations so the host can pause playback. For multi-step demonstrations put scenes in elements with data-scene attributes in order, one visible at a time. The host handles scene switching. No remote dependencies.';
+}
+
 export default async function handler(req, res) {
   if (!checkAccess(req, res)) return;
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST' });
   const { kind, request, context } = req.body || {};
-  if (!SYSTEM[kind]) return send(res, 400, { error: 'kind must be code, animation or diagram' });
+  if (!Object.hasOwn(SYSTEM,kind)) return send(res, 400, { error: 'Unsupported display format' });
   if (!request || typeof request !== 'string') return send(res, 400, { error: 'request is required' });
 
   const useOpenRouter = !!process.env.OPENROUTER_API_KEY;
@@ -51,8 +56,11 @@ export default async function handler(req, res) {
     context ? `\nWhat the tutor and learner were just saying (for context):\n${String(context).slice(0, 2000)}` : '',
   ].join('');
 
+  const controller = new AbortController();
+  res.on('close',()=>controller.abort());
   try {
     const r = await fetch(url, {
+      signal:controller.signal,
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

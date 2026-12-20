@@ -356,3 +356,7 @@ dialog.replay {
     width: 74px;
   }
 }
+
+.text-preview {background:#f0f5ff; color:#172b58; padding:1em; overflow:auto; text-align:left}
+.text-preview pre,.text-preview p {margin:0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.5}
+.review-card .text-preview {overflow:hidden; font-size:13px}
