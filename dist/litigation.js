@@ -31,17 +31,17 @@ function plan(type,side){
  return steps;
 }
 export function mountPractice(root,stage,prepare){
- root.innerHTML=`<div class="trial-setup"><small>TRIAL SETUP</small><h3>Quick start</h3>
+ root.innerHTML=`<div class="trial-setup"><h3>Set up your trial</h3><div class="case-options">
  <label>Case type<select id="case-kind"><option>Civil</option><option>Criminal</option><option>Historical</option></select></label>
- <label>Your role<select id="case-side"></select></label>
+ <label>Your role<select id="case-side"></select></label></div>
  <strong id="case-title"></strong>
- <label>Use your case file<input type="file" accept=".pdf,.docx,.txt,.md"></label>
- <small>Text PDF, DOCX or TXT · 8 MB max. Review the extract and remove identifying or confidential information. Nothing is sent when you choose a file.</small>
- <label>Case record<textarea rows="6" id="case-facts" maxlength="4400"></textarea></label>
+ <details class="case-upload"><summary>Use your own case file</summary><label>Choose a document<input type="file" accept=".pdf,.docx,.txt,.md"></label>
+ <small>Text PDF, DOCX or TXT · 8 MB max. Review the extract and remove identifying or confidential information. Nothing is sent when you choose a file.</small></details>
+ <label>Case record<textarea rows="4" id="case-facts" maxlength="4400"></textarea></label>
  <small id="case-info"></small>
  <label>Practice mode<select id="case-mode"><option>Full hearing</option><option>Opening</option><option>Objection</option><option>Cross-examination</option></select></label>
  <label class="trial-check"><input type="checkbox" id="case-consent"> Send the reviewed record and my answers to OpenAI for simulated feedback and spoken replies. I have permission to share them.</label>
- <label class="trial-check"><input type="checkbox" id="trial-voice"> Read responses aloud</label><button class="trial-main" id="case-begin">Start practice</button></div>
+ <label class="trial-check"><input type="checkbox" id="trial-voice"> Read responses aloud</label><button class="trial-main" id="case-begin">Start mock trial</button></div>
  <section hidden class="trial-run"><small id="case-position"></small><progress></progress><h3></h3>
  <details><summary>Review case record</summary><p></p></details><div id="case-log" role="log"></div>
  <p id="case-prompt"></p><textarea rows="4" maxlength="900" aria-label="Your submission" placeholder="Address the court…"></textarea>
@@ -94,6 +94,7 @@ export function mountPractice(root,stage,prepare){
   const scene=stage();if(!scene?.environmentReady||!prepare())return status("Wait for the courtroom and leave any other simulation.");
   liveStage=scene;role=side.value;record=facts.value.trim();
   steps=plan(kind.value,role).filter(([label])=>mode.value==="Full hearing"||mode.value===label);
+  root.closest(".dc-sidebar")?.scrollTo(0,0);
   index=0;history=[];entry.hidden=true;run.hidden=false;$(".trial-run details p").textContent=record;
   if(liveStage.beginEntry){
    show();send.disabled=true;status("Court opening · Wait for the judge to sit.");

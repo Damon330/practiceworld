@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Wolfia VR</title><meta name="description" content="Wolfia VR offers browser-based scenario practice in law, data centers, and Bible study."><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PracticeWorld | Worlds</title><meta name="description" content="Wolfia VR offers browser-based scenario practice in law, data centers, and Bible study."><style>
 :root{color-scheme:dark;--base:#101317;--panel:#191e24;--line:#333c43;--text:#f0f1ef;--muted:#adb9bd;--mint:#b4efd0;--amber:#ffd398}*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--text);font:16px/1.55 system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);padding:.65rem .95rem;border-radius:7px;background:#252d33;color:var(--text);text-align:left}button:hover{border-color:var(--mint)}:focus-visible{outline:2px solid var(--mint);outline-offset:3px}.primary{background:var(--mint);color:#10251b;border-color:transparent;font-weight:750}.primary:hover{background:#d6ffe7}header{border-bottom:1px solid var(--line);padding:1rem max(4vw,1rem);display:flex;gap:1rem 2rem;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-weight:800;background:none;border:none;padding:0;display:flex;align-items:center;gap:10px}.logo{color:var(--mint);font-size:26px}.nav,.row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}.nav button{background:none}.nav [aria-current]{color:var(--mint);border-color:var(--mint)}main{max-width:1290px;padding:2.4rem max(3vw,1rem);margin:auto}h1,h2,h3,p{margin:0 0 .7rem}h1{letter-spacing:-.045em;font-size:clamp(2.25rem,5vw,4.6rem);line-height:1.06}h2{letter-spacing:-.025em;line-height:1.2}.muted,small{color:var(--muted)}.eyebrow{color:var(--mint);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:750}.hero{padding:2.6rem 0 2.8rem}.hero p{max-width:580px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.inside,.panel{padding:1.2rem}.card canvas, #scene{display:block;width:100%;height:auto;background:#242e33}.card .inside{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem}.card p{min-height:3em}.section{margin-top:1rem}.lesson{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1rem;align-items:start}.lesson .panel{min-width:0}.scene-wrap{overflow:hidden;border:1px solid var(--line);border-radius:12px}.toolbar{padding:.7rem;background:var(--panel)}.toolbar button{padding:.4rem .65rem}.actions{display:grid;gap:.5rem;margin:.8rem 0}.transcript{max-height:17rem;overflow:auto;margin:1rem 0;padding:.65rem;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere}.transcript p:last-child{margin-bottom:0}.note{border-left:2px solid var(--mint);background:#222f2b;padding:.75rem;margin:.8rem 0}.warn{border-color:var(--amber);background:#372b22}.panel label{display:grid;gap:.35rem;margin:.7rem 0}input,select,textarea{padding:.65rem;color:var(--text);background:#11171b;border:1px solid var(--line);border-radius:6px;width:100%}form.inline{display:flex;gap:.4rem}form.inline input{min-width:0}.list{display:grid;gap:.6rem;margin:.75rem 0}.entry{padding:.75rem;border:1px solid var(--line);border-radius:7px}.split{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.score{font-size:2.5rem;color:var(--mint);font-weight:800}footer{max-width:1290px;margin:auto;padding:1rem max(3vw,1rem) 2rem;color:var(--muted)}[hidden]{display:none!important}@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.lesson{grid-template-columns:1fr}}@media(max-width:570px){.grid,.split{grid-template-columns:1fr}.hero{padding-top:1rem}header{gap:.7rem}main{padding-top:1.4rem}}
 
 .lesson{grid-template-columns:minmax(0,2.15fr) minmax(285px,1fr)}
@@ -112,7 +112,7 @@
 #app:is(:fullscreen,.fullscreen-fallback) #advanced-console{position:fixed;z-index:5;right:.75rem;bottom:.75rem;width:min(30rem,calc(100vw - 1.5rem));max-height:42dvh;overflow:auto;background:#101f2cf2}
 #app:is(:fullscreen,.fullscreen-fallback) .advanced-stage .controls{z-index:4}#app:is(:fullscreen,.fullscreen-fallback) .advanced-location{top:auto;bottom:48dvh}
 #app:is(:fullscreen,.fullscreen-fallback) .advanced-stage #game-canvas{height:100%;object-fit:cover}
-</style><link rel="stylesheet" href="./workspace-ui.css?v=entry"><link rel="stylesheet" href="./entry-ui.css"><link rel="stylesheet" href="./brand-mobile.css?v=blue"><link rel="stylesheet" href="./hall-view.css"><link rel="stylesheet" href="./world-library.css?v=world-restart"><link rel="stylesheet" href="./site-shell.css"><link rel="stylesheet" href="./world-interior.css"><link rel="stylesheet" href="./immersive-mobile.css"><script type="module" src="./mobile-hud.js?v=clean-view"></script><script type="module" src="./renderer.js?v=robes1"></script><link rel="stylesheet" href="./advanced-console.css?v=training-nav-1"><link rel="stylesheet" href="./law-console.css?v=amber-cyan"><link rel="stylesheet" href="./litigation.css"></head><body><header><button class="brand" data-view="worlds"><img class="wolfia-logo" src="./assets/wolfia-vr.png" alt="Wolfia VR" width="160" height="24"></button><nav class="nav" aria-label="Main navigation"><button onclick="location.href='./'">PracticeWorld</button><button data-view="worlds">Worlds</button><button data-view="progress">Progress</button><button data-view="rooms">Rooms</button><button data-view="studio">Studio</button><button data-view="login" id="profile-control">Profile</button></nav></header><main id="app"></main><footer>Wolfia VR · Browser prototype · Progress stays in this browser</footer>
+</style><link rel="stylesheet" href="./workspace-ui.css?v=entry"><link rel="stylesheet" href="./entry-ui.css"><link rel="stylesheet" href="./brand-mobile.css?v=blue"><link rel="stylesheet" href="./hall-view.css"><link rel="stylesheet" href="./world-library.css?v=world-restart"><link rel="stylesheet" href="./site-shell.css"><link rel="stylesheet" href="./world-interior.css"><link rel="stylesheet" href="./immersive-mobile.css"><script type="module" src="./mobile-hud.js?v=clean-view"></script><script type="module" src="./renderer.js?v=robes1"></script><link rel="stylesheet" href="./advanced-console.css?v=training-nav-1"><link rel="stylesheet" href="./law-console.css?v=amber-cyan"><link rel="stylesheet" href="./litigation.css"><link rel="stylesheet" href="./portal.css?v=2"><link rel="stylesheet" href="./navigation.css?v=2"><script src="./portal.js?v=2"></script></head><body><header class="pw-header"></header><main id="app"></main><footer>PracticeWorld · Your progress is saved in this browser.</footer>
 <script src="./world-registry.js?v=litigation3"></script>
 <script>
 "use strict";
@@ -149,12 +149,17 @@ const app=document.querySelector("#app");
 const key="practice-worlds-mini-v1";
 let db={attempts:[],courses:[],rooms:[],active:null};
 try{db={...db,...JSON.parse(localStorage.getItem(key)||"{}")};}catch{}
-let showAllWorlds=false;
-let view=location.hash==="#login"?"login":location.hash==="#studio"?"studio":"worlds", flat=false;
-window.addEventListener("hashchange",()=>{
- const next={"#studio":"studio","#login":"login","":"worlds"}[location.hash];
- if(next&&next!==view)go(next);
-});
+let showAllWorlds=true,view="worlds",flat=false;
+const destinations=["worlds","progress","studio","rooms","login"];
+function navigateToHash(){
+ const id=location.hash.slice(1)||"worlds";
+ if([advancedWorld,"law","bible"].includes(id)){
+  const last=db.active;
+  if(last&&!last.done&&worldCardId(last)===id&&!last.assignment&&!last.context&&(last.mode==="guided"||last.world==="data"))go("lesson");
+  else begin(id,"guided","",null,true);
+ }else go(destinations.includes(id)?id:"worlds");
+}
+window.addEventListener("hashchange",navigateToHash);
 function save(){try{localStorage.setItem(key,JSON.stringify(db));}catch{}}
 const escapeHtml=str=>String(str).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const optionList=()=>Object.entries(worlds).map(([id,w])=>'<option value="'+id+'">'+w.name+'</option>').join("");
@@ -194,7 +199,12 @@ function go(next){
  if(next==="lesson"&&db.active?.world==="data"&&!db.active.done&&db.active.variant!==advancedWorld){
   begin(advancedWorld,"guided","",null,true);return;
  }
+ const route=next==="lesson"&&db.active?worldCardId(db.active):next;
+ if((location.hash.slice(1)||"worlds")!==route&&[...destinations,advancedWorld,"law","bible"].includes(route)){
+  window.history.pushState(null,"","#"+route);
+ }
  const enteringWorld=next==="lesson"&&view!=="lesson"&&db.active&&!db.active.done;
+ if(next!=="lesson"){lawTab="law-lab";lawOwner=null;}
  if(next!=="lesson"&&worldArrival){clearTimeout(worldArrival.timeout);worldArrival=null;}
  if(enteringWorld&&db.active.variant!==advancedWorld&&!flat&&typeof window.requestAnimationFrame==="function"){
   const arrival={owner:db.active};
@@ -259,17 +269,18 @@ function begin(world,mode="guided",context="",assignment=null,arrival=false,rest
 }
 function render(){
  if(view!=="lesson")window.practiceTouchUI?.hide();
- const entry=view==="splash"||(view==="login"&&!db.profile);
+ const entry=view==="splash";
  document.body?.classList.toggle("entry-screen",entry);
  document.body?.classList.toggle("world-dashboard",true);
  document.body?.classList.toggle("workspace-page",view!=="worlds"&&view!=="lesson");
- const profile=document.querySelector("#profile-control");
- if(profile)profile.textContent=db.profile?.guest?"Guest":db.profile?"Profile":"Sign in";
- document.querySelectorAll("nav button").forEach(b=>b.dataset.view===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+ document.body.classList.toggle("pw-browse",view==="worlds");
+ document.querySelector(".pw-header").innerHTML=window.practicePortal.header(db.profile,view,false);
+ const pageTitle=({worlds:"Worlds",login:"Profile",rooms:"Practice rooms",studio:"Creator Studio",progress:"Progress"})[view]||worlds[db.active?.world]?.name;
+ document.title=(pageTitle||"3D learning")+" | PracticeWorld";
  if(entry||view==="login"){
   const login=view==="login";
-  app.innerHTML='<div class="entry-hero"><section class="entry-panel" aria-labelledby="entry-heading"><img class="wolfia-logo" src="./assets/wolfia-vr.png" alt="Wolfia VR" width="160" height="24">'+
-   (login?'<h1 id="entry-heading" tabindex="-1">'+(db.profile?"Your learner profile":"Sign in")+'</h1><p>Choose a display name for this browser. Your progress stays on this device.</p><form id="learner-profile"><label>Display name<input name="name" autocomplete="nickname" maxlength="36" value="'+escapeHtml(db.profile?.name??"")+'" required></label><button class="primary">Continue to worlds</button></form><button id="enter-guest">Continue as guest</button>':
+  app.innerHTML='<div class="entry-hero"><section class="entry-panel" aria-labelledby="entry-heading">'+
+   (login?'<h1 id="entry-heading" tabindex="-1">'+(db.profile?"Your learner profile":"Create a local profile")+'</h1><p>Choose a display name for this browser. Your progress stays on this device.</p><form id="learner-profile"><label>Display name<input name="name" autocomplete="nickname" maxlength="36" value="'+escapeHtml(db.profile?.name??"")+'" required></label><button class="primary">Continue to worlds</button></form><button id="enter-guest">Continue as guest</button>':
    '<h1 id="entry-heading" tabindex="-1">Step into practice</h1><p>Choose a world, practise a real task, and see what you learned.</p><button class="primary" data-view="login">Get started</button>')+'</section></div>';
   return;
  }
@@ -279,33 +290,12 @@ function render(){
   rooms:["Practice rooms","Set up a role-play with a learner and observer on this device.","law"]
  };
  if(view==="worlds"){
- const running=db.active&&!db.active.done&&(db.active.mode==="guided"||db.active.world==="data")&&!db.active.context&&!db.active.assignment?db.active:null;
- const activeCard=running&&worldCardId(running);
- const runFor=id=>activeCard===id?running:db.dataRuns?.[id];
- const launch=id=>activeCard===id?'data-view="lesson"':'data-start="'+id+'"';
- const icons={law:"⚖",data:"▤",bible:"▣"};
- const poster=id=>{
-  const registration=window.practiceWorlds?.[id];
-  if(registration?.engine==="seminar")return '<article class="world-card law"><div class="world-art"></div><div class="world-copy"><p class="world-kind">Group practice</p><h2>'+escapeHtml(registration.name)+'</h2><p>'+escapeHtml(registration.objective)+'</p><a class="world-cta" href="./seminar.html?world='+encodeURIComponent(id)+'">Enter world →</a></div></article>';
-  const world=id===advancedWorld?"data":id;
-  const w=worlds[world];
-  const name=w.name,run=runFor(id);
-  const progress=id===advancedWorld&&run?.advanced
-   ?Math.round(Math.min(modules.length,run.advanced.module??0)*100/modules.length):null;
-  return '<article class="world-card '+world+(id===advancedWorld?" featured":"")+'">'+
-   '<div class="world-art" aria-hidden="true"></div>'+
-   (progress!==null?'<span class="world-progress"><span class="world-ring" aria-hidden="true" style="--completion:'+Math.min(100,progress)+'%"></span>'+Math.min(100,progress)+'% complete</span>':'')+
-   '<div class="world-copy"><p class="world-kind"><span aria-hidden="true">'+icons[world]+'</span>'+w.label+'</p><h2>'+name+'</h2><p>'+w.desc+'</p>'+
-   '<button class="world-cta" '+launch(id)+' aria-label="'+(run?'Resume ':'Play ')+name+'"><span aria-hidden="true">▶</span>'+(run?"Resume world":"Play world")+'<span aria-hidden="true">→</span></button>'+(run?'<button class="world-restart" data-restart="'+id+'" aria-label="Start '+name+' over">Start over</button>':'')+'</div></article>';
- };
- app.innerHTML='<section class="world-landing" aria-labelledby="library-heading"><div class="world-hero"><p class="eyebrow">Wolfia VR</p><h1 id="library-heading" tabindex="-1">Learn by doing.</h1><p>Explore a data centre, inspect equipment, and practise responding to real-world scenarios.</p>'+
- '<button class="world-cta" '+launch(advancedWorld)+'><span aria-hidden="true">▶</span>'+(runFor(advancedWorld)?"Resume":"Start")+' data hall training<span aria-hidden="true">→</span></button>'+
- '</div><div class="world-gallery" aria-label="World library" id="world-library" data-expanded="'+showAllWorlds+'">'+(showAllWorlds?[advancedWorld,"law","bible",...Object.values(window.practiceWorlds??{}).filter(w=>w.engine==="seminar").map(w=>w.id)]:[advancedWorld]).map(poster).join("")+'</div><div class="world-library-actions"><button type="button" id="show-all-worlds" aria-controls="world-library" aria-expanded="'+showAllWorlds+'">'+(showAllWorlds?"Show Data Centre Advance only":"Show all worlds")+'</button></div></section>';
- return;
+  app.innerHTML=window.practicePortal.gallery(db);
+  return;
  }
  if(view==="lesson"){renderLesson();return;}
  const [title,intro,art]=pages[view];
- const header='<div class="world-hero page-hero"><p class="eyebrow">Wolfia VR</p><h1 tabindex="-1">'+title+'</h1><p>'+intro+'</p></div>';
+ const header='<div class="world-hero page-hero"><h1 tabindex="-1">'+title+'</h1><p>'+intro+'</p></div>';
  if(view==="progress"){
   const results=db.attempts.slice().reverse();
   const rows=results.map(r=>{
@@ -505,7 +495,7 @@ function renderAdvanced(a,previousGame){
  const rail=(glyph,label,attributes)=>'<button '+attributes+' title="'+label+'" aria-label="'+label+'">'+icon(glyph)+'</button>';
  const proxy=(glyph,label,id)=>'<button type="button" data-advanced-proxy="'+id+'">'+icon(glyph)+'<span>'+label+'</span></button>';
  app.innerHTML='<section class="immersive-stage advanced-stage reference-console" inert aria-busy="true">'+
-  '<div class="dc-titlebar"><button class="dc-wordmark" data-view="worlds" aria-label="Wolfia VR">'+
+  '<div class="dc-titlebar"><button class="dc-wordmark" data-view="worlds" aria-label="Back to worlds">'+
   '<svg viewBox="0 0 48 35" aria-hidden="true"><path fill="currentColor" d="M0 2h10l7 15 5-11 5 11 8-15h12L34 34h-8l-5-10-5 10H9z"/></svg><span>WOLFIA <b>VR</b></span></button>'+
   '<nav aria-label="Breadcrumb"><button data-view="worlds">'+icon("home")+' Worlds</button>'+icon("chevron")+'<span>Data Centre Training</span>'+icon("chevron")+'<h1>'+advancedName+'</h1></nav>'+
   '<button class="dc-progress" data-view="progress"><span>Data Centre Training<progress id="dc-course-meter" max="12" value="0"></progress></span><strong id="dc-course-percent">0%</strong><small id="dc-training-points" aria-label="Training points">0 pts</small></button>'+
@@ -531,7 +521,7 @@ function renderAdvanced(a,previousGame){
   '<div class="controls"><button data-motion="w">Forward</button><button data-motion="s">Back</button><button data-motion="arrowleft">Turn left</button><button data-motion="arrowright">Turn right</button><button data-motion="q">Lower view · Q</button><button data-motion="e">Raise view · E</button><button id="advanced-interact">Interact · Enter</button></div>'+
   '<p id="advanced-help" class="game-help">WASD to walk · drag to look · Q lower / E raise view · Enter interact · F flashlight · G set down kit.</p>'+
   '<p id="vr-status" role="status"></p></section>'+
-  '<aside class="dc-sidebar" aria-label="Guide and communication"><details class="dc-card" open><summary>'+icon("spark")+' AI Guide</summary><div class="dc-card-body">'+
+  '<aside class="dc-sidebar" aria-label="Guide and communication"><details class="dc-card" open><summary>'+icon("spark")+' Training guide</summary><div class="dc-card-body">'+
   '<div class="dc-avatar-row"><div class="dc-avatar"><img src="./assets/mr-jide-profile.png?v=portrait-1" alt="" width="72" height="72"><i></i></div><div><strong>Mr Jide</strong><span>Your data-centre guide</span></div></div>'+
   (a.context?'<p class="note">'+escapeHtml(a.context)+'</p>':"")+
   (a.assignment?.brief?'<p class="note">'+escapeHtml(a.assignment.brief)+'</p>':"")+
@@ -2277,7 +2267,10 @@ async function speakLaw(text){
  }});
  lawAudio.play(text);
 }
-function layoutLaw(a,w,lesson){
+let lawTab="law-lab",lawOwner=null;
+function layoutLaw(a,w,lesson,draft){
+ if(lawOwner!==a){lawOwner=a;lawTab="law-lab"}
+ if(a.court&&lawTab==="law-lab")lawTab="lesson-console";
  const old=app.querySelector(".lesson"), mast=app.querySelector(".lesson-masthead");
  const viewport=old.querySelector(".scene-wrap"), panel=old.querySelector("#lesson-console");
  const conversation=app.querySelector(".conversation-dock,#npc-dialog");
@@ -2286,16 +2279,15 @@ function layoutLaw(a,w,lesson){
  const latest=a.log.findLast(([who])=>who==="Ahmed")?.[1];
  const shell=document.createElement("section");
  shell.className="reference-console law-console";
- shell.innerHTML='<div class="dc-titlebar"><button class="dc-wordmark" data-view="worlds" aria-label="Wolfia VR worlds"><svg aria-hidden="true" viewBox="0 0 42 34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 27 8-7-3-13 7 5 2-8 6 8 10 3 3 5-8 2-1 5-8-2-4 5-6-6Z"/><path d="m23 16 3 1m-11-1 3 4m11 3 4 1"/></svg><span>WOLFIA <b>VR</b></span></button><nav aria-label="Breadcrumb"><button data-view="worlds">'+icon("home")+' Worlds</button>'+icon("chevron")+'<h1 tabindex="-1">Law &amp; Advocacy</h1></nav><button class="dc-progress" data-view="progress"><span>Case progress<progress max="'+lesson.steps.length+'" value="'+a.answers.length+'"></progress></span></button></div>'+
- '<nav class="dc-rail" aria-label="Courtroom navigation"><button data-view="worlds" aria-label="Worlds">'+icon("home")+'</button><button data-law-jump="lesson-console" aria-label="Case briefing">'+icon("book")+'</button><button data-law-jump="law-guide" aria-label="Court guide">'+icon("person")+'</button></nav>'+
- '<div class="dc-workspace"><div class="character-strip advanced-toolbar"><button data-view="worlds">'+icon("layers")+' Worlds</button>'+button("book","Mock trial","law-lab")+button("book","Case briefing","lesson-console")+button("pin","Court tour","law-tour")+button("person","Talk to Ahmed","law-chat")+button("mic","Speak","law-speak")+'</div>'+
+ shell.innerHTML='<header class="dc-titlebar"><button class="pw-exit" data-view="worlds" aria-label="Back to worlds">'+icon("chevron")+' Worlds</button><h1 tabindex="-1">Law &amp; Advocacy</h1><div class="law-view"></div></header>'+
+ '<div class="dc-workspace"><nav aria-label="Courtroom tools" class="character-strip advanced-toolbar">'+button("book","Mock trial","law-lab")+button("layers","Exercises","lesson-console")+button("person","Guide","law-guide")+button("pin","Tour","law-tour")+button("chat","Discuss","law-discussion")+'</nav>'+
  '<div class="dc-scene-column"><div class="dc-scene-row"><button class="advanced-next-step" data-law-jump="lesson-console">'+icon("book")+'<span>'+escapeHtml(a.court?"Resume courtroom exercise":w.title)+'</span>'+icon("chevron")+'</button><div class="advanced-location">'+icon("pin")+'<strong>Abuja High Court</strong></div></div></div>'+
- '<aside class="dc-sidebar" aria-label="Court guide and case"><details class="dc-card" id="law-lab" '+(a.court?'':'open')+'><summary>'+icon("book")+' AI mock trial</summary><div id="trial-panel"></div></details><details class="dc-card" id="law-guide" open><summary>'+icon("spark")+' AI Guide</summary><div class="dc-card-body"><div class="dc-avatar-row"><div class="dc-avatar law-avatar" aria-hidden="true">'+icon("person")+'</div><div><strong>Ahmed</strong><span>Your courtroom guide</span></div></div><p class="dc-guide-summary">'+escapeHtml(latest??"Start with courtroom orientation, then practise your case.")+'</p><div class="dc-guide-shortcuts">'+button("book","Mock trial","law-lab")+button("book","Case briefing","lesson-console")+button("pin","Tour landmarks","law-tour")+'</div></div></details>'+
- '<details class="dc-card dc-communication" open><summary>'+icon("chat")+' Communication</summary><div class="dc-card-body"><div class="dc-comms-actions">'+button("wave","Voice Test","law-test")+button("mic","Speak","law-speak")+button("chat","Type","law-chat")+'</div><div class="row">'+button("mic","Live on / off","law-live")+button("book","Watch example","law-example")+button("chat","Three-person hearing","law-group")+button("mic","Stop example","law-stop")+'</div><p id="law-audio-status" role="status"></p><audio id="law-audio" controls hidden aria-label="Ahmed reply audio"></audio></div></details>'+
- '<details class="dc-card" id="law-discussion"><summary>AI hearing · Join the discussion</summary><div id="hearing-panel"></div></details><details class="dc-card" id="law-tour"><summary>'+icon("pin")+' Courtroom landmarks</summary><div class="dc-card-body row">'+courtLandmarks.map((item,i)=>'<button data-court-tour="'+i+'">'+escapeHtml(item.title)+'</button>').join("")+'</div></details></aside></div>';
+ '<aside class="dc-sidebar" aria-label="Court guide and case"><details class="dc-card" id="law-lab" '+(a.court?'':'open')+'><summary>'+icon("book")+' Mock trial</summary><div id="trial-panel"></div></details><details class="dc-card" id="law-guide" open><summary>'+icon("spark")+' Court guide</summary><div class="dc-card-body"><div class="dc-avatar-row"><div class="dc-avatar law-avatar" aria-hidden="true">'+icon("person")+'</div><div><strong>Ahmed</strong><span>Your courtroom guide</span></div></div><p class="dc-guide-summary">'+escapeHtml(latest??"Start with courtroom orientation, then practise your case.")+'</p><div class="dc-guide-shortcuts">'+button("book","Mock trial","law-lab")+button("book","Exercises","lesson-console")+button("pin","Tour landmarks","law-tour")+'</div></div></details>'+
+ '<details class="dc-card dc-communication" open><summary>'+icon("chat")+' Communication</summary><div class="dc-card-body"><div class="dc-comms-actions">'+button("wave","Voice Test","law-test")+button("mic","Speak","law-speak")+button("chat","Chat with Ahmed","law-chat")+'</div><div class="row">'+button("mic","Toggle live voice","law-live")+button("book","Watch example","law-example")+button("chat","Three-person hearing","law-group")+button("mic","Stop example","law-stop")+'</div><p id="law-audio-status" role="status"></p><audio id="law-audio" controls hidden aria-label="Ahmed reply audio"></audio></div></details>'+
+ '<details class="dc-card" id="law-discussion"><summary>Hearing discussion</summary><div id="hearing-panel"></div></details><details class="dc-card" id="law-tour"><summary>'+icon("pin")+' Courtroom landmarks</summary><div class="dc-card-body row">'+courtLandmarks.map((item,i)=>'<button data-court-tour="'+i+'">'+escapeHtml(item.title)+'</button>').join("")+'</div></details></aside></div>';
  const toolbar=shell.querySelector(".advanced-toolbar"), scene=shell.querySelector(".dc-scene-column"), sidebar=shell.querySelector(".dc-sidebar");
  const lab=shell.querySelector("#trial-panel");
- if(lab)import("./litigation.js?v=3").then(({mountPractice})=>{
+ if(lab)import("./litigation.js?v=tools2").then(({mountPractice})=>{
   if(!lab.isConnected)return;
   const end=mountPractice(lab,()=>game?.stage3D,()=>{
    if(a.court||db.active!==a)return false;
@@ -2303,8 +2295,20 @@ function layoutLaw(a,w,lesson){
    followGuide=false;tourTarget=null;guidedDemo=null;guidePresentation=null;
    return true;
   });
+  if(draft){
+   const kind=lab.querySelector("#case-kind");
+   kind.value=draft.kind;kind.dispatchEvent(new Event("change"));
+   for(const key of ["side","mode","facts"])lab.querySelector("#case-"+key).value=draft[key];
+   for(const key of ["title","info"])lab.querySelector("#case-"+key).textContent=draft[key];
+  }
   shell.addEventListener("click",e=>{
-   if(!lab.contains(e.target)&&e.target.closest("[data-law-jump]:not([data-law-jump=law-lab]):not([data-law-jump=law-guide]),[data-landmark],#hearing-panel button,#lesson-console button")&&!lab.querySelector(".trial-run").hidden)end();
+   if(lab.contains(e.target)||lab.querySelector(".trial-run").hidden)return;
+   const action=e.target.closest("button,[data-landmark]");
+   if(!action||action.closest(".advanced-toolbar,.law-view")||action.dataset.lawJump==="lesson-console")return;
+   if(action.matches("[data-view],[data-landmark],[data-court-tour],[data-law-jump],#hearing-panel button,#lesson-console button")){
+    if(!confirm("End this mock trial? Your case and responses will be cleared.")){e.preventDefault();e.stopImmediatePropagation();return}
+    end();
+   }
   },true);
  });
  const hearing=shell.querySelector("#hearing-panel");
@@ -2317,20 +2321,21 @@ function layoutLaw(a,w,lesson){
  if(viewport){
   const immersiveButtons=[["scene-fullscreen","full"],["enter-vr","vr"]].map(([id,glyph])=>{
    const control=viewport.querySelector("#"+id);
+   control.setAttribute("aria-label",control.textContent);control.title=control.textContent;
    const label=control.textContent;
    control.innerHTML=icon(glyph)+"<span>"+escapeHtml(label)+"</span>";
    return control;
   });
-  toolbar.prepend(...immersiveButtons);
+  shell.querySelector(".law-view").append(...immersiveButtons);
   viewport.querySelector(".character-strip").remove();
-  viewport.querySelector("#game-help").textContent="Walk with WASD or arrows. Drag to look. Select the witness box or a landmark label for a tour. Press E near Ahmed.";
+  viewport.querySelector("#game-help").textContent="Drag to look around. Move with WASD or the arrow keys. Press E near Ahmed to talk.";
   scene.append(viewport);
- }else toolbar.prepend(...panel.querySelectorAll("#enter-vr,#toggle-flat"));
+ }else shell.querySelector(".law-view").append(...panel.querySelectorAll("#enter-vr,#toggle-flat"));
  for(const extra of mast.querySelectorAll("[data-restart],.note,p.muted"))panel.prepend(extra);
  if(conversation){
   if(conversation.tagName==="DIALOG"){
    const inline=document.createElement("section");
-   inline.innerHTML=conversation.innerHTML;conversation.remove();sidebar.append(inline);
+   inline.className="law-dialogue";inline.innerHTML=conversation.innerHTML;conversation.remove();sidebar.append(inline);
   }else{
    conversation.classList.replace("conversation-dock","law-dialogue");
    sidebar.append(conversation);
@@ -2338,6 +2343,26 @@ function layoutLaw(a,w,lesson){
  }
  sidebar.append(panel);
  mast.remove();old.replaceWith(shell);
+ function showTool(tab,focus=false){
+  lawTab=tab;
+  for(const item of sidebar.children){
+   const group=item.classList.contains("dc-communication")||item.classList.contains("law-dialogue")?"law-guide":item.id;
+   item.hidden=group!==tab;
+   if(item.tagName==="DETAILS"&&!item.hidden)item.open=true;
+  }
+  for(const control of toolbar.querySelectorAll("[data-law-jump]")){
+   control.setAttribute("aria-pressed",String(control.dataset.lawJump===tab));
+   control.setAttribute("aria-controls",control.dataset.lawJump);
+  }
+  sidebar.scrollTop=0;
+  if(focus&&matchMedia("(max-height:679px) and (max-width:800px)").matches)sidebar.scrollIntoView({block:"start"});
+ }
+ showTool(talking?"law-guide":a.court&&a.court.phase==="waiting"?"lesson-console":lawTab);
+ sidebar.querySelector(".law-dialogue")?.style.setProperty("order","-1");
+ panel.querySelector("[data-restart]")?.removeAttribute("autofocus");
+ shell.addEventListener("click",e=>{
+  if(e.target.closest("[data-court-mode]"))lawTab="lesson-console";
+ },true);
  shell.addEventListener("click",event=>{
   const jump=event.target.closest("[data-law-jump]")?.dataset.lawJump;
   if(!jump)return;
@@ -2347,14 +2372,16 @@ function layoutLaw(a,w,lesson){
   if(jump==="law-example"){void courtExample();return;}
   if(jump==="law-test"){void speakLaw("Hello. I’m Ahmed, your courtroom guide.");return;}
   if(jump==="law-chat"||jump==="law-speak"){
+   showTool("law-guide");
    if(!talking)openConversation();
    if(jump==="law-speak"&&!app.querySelector("#mic")?.disabled)listen();
    else app.querySelector("#chat input")?.focus({preventScroll:true});
    return;
   }
-  const target=app.querySelector("#"+jump);
-  if(target?.tagName==="DETAILS")target.open=true;
-  target?.scrollIntoView({block:"nearest"});
+  if(["law-lab","lesson-console","law-discussion","law-guide","law-tour"].includes(jump)){
+   if(talking&&jump!=="law-guide"){lawTab=jump;dismissConversation();return}
+   showTool(jump,true);
+  }
  });
  scene.addEventListener("wheel",event=>{
   if(sidebar.scrollHeight<=sidebar.clientHeight||event.ctrlKey)return;
@@ -2362,6 +2389,13 @@ function layoutLaw(a,w,lesson){
  },{passive:false});
 }
 function renderLesson(){
+ // Keep a redacted draft in memory only while the same courtroom is being redrawn.
+ const form=lawOwner===db.active&&app.querySelector("#trial-panel .trial-setup:not([hidden])");
+ const draft=form?.querySelector?.("#case-facts")?{
+  kind:form.querySelector("#case-kind").value,side:form.querySelector("#case-side").value,
+  mode:form.querySelector("#case-mode").value,facts:form.querySelector("#case-facts").value,
+  title:form.querySelector("#case-title").textContent,info:form.querySelector("#case-info").textContent
+ }:null;
  game?.stage3D?.actors?.stop();
  lawAudio?.cancel();lawAudio=null;
  const previousGame=game, previousCanvas=game?.canvas;game=null;gameKeys.clear();
@@ -2390,10 +2424,10 @@ function renderLesson(){
  const bibleSources=a.world==="bible"?'<details class="note"><summary>Read the Gospel accounts</summary><p><a href="https://bible.usccb.org/bible/luke/22" target="_blank" rel="noopener">Luke 22</a> · <a href="https://bible.usccb.org/bible/matthew/26" target="_blank" rel="noopener">Matthew 26</a> · <a href="https://bible.usccb.org/bible/john/13" target="_blank" rel="noopener">John 13</a></p></details>':"";
  const evidencePanel='<div class="evidence-inline"><h2>Evidence</h2>'+(flat?'':'<p class="muted">'+(a.found?.length||0)+' / '+lesson.evidence.length+' stations inspected</p>')+'<div class="row">'+observations+'</div>'+evidence+bibleSources+'</div>';
  app.innerHTML=header+'<div class="lesson '+(flat?'flat-mode':'')+'">'+(flat?'':'<section class="immersive-stage">'+viewport+'</section>')+'<section class="panel" id="lesson-console">'+(guidedDemo?.owner===a?'<div class="note"><strong>Guided demonstration</strong><p>'+escapeHtml(guidedDemo.title)+'</p><button id="resume-demonstration">Follow Mr Jide</button><button id="cancel-demonstration">Cancel walk</button></div>':'')+(hallWelcomeEligible(a)?'<details class="note hall-welcome" '+(a.course?.active?'open':'')+'><summary>Arrival briefing</summary><p>'+escapeHtml(hallWelcomeText(a))+'</p><button id="hall-welcome-play">Play welcome</button><small id="hall-welcome-status" role="status"></small></details>':"")+(a.world==="data"?facilityPanel(a):'')+(flat?'<div class="row mode-switch"><button id="toggle-flat">Play in 3D</button><button id="enter-vr">Enter VR</button></div><p id="vr-status" class="muted" role="status"></p>':'')+(a.world==="law"?courtPanel(a):"")+(a.world==="bible"&&a.mode==="guided"?upperRoomQuest(a):"")+(examining?examConsole(a):(campaign(a)&&!a.tour?.practical?questJournal(a)+courseCard(a)+(hall?dataInstrument(a):'')+evidencePanel:tourPanel(a)+(hall?dataInstrument(a):'')+evidencePanel+(flat?'<button id="open-talk">Talk to '+cast[a.world].name+'</button>':'')+'<p class="eyebrow">Decision '+(a.index+1)+' of '+lesson.steps.length+'</p><h2>Case briefing</h2><p>'+lesson.brief+'</p>'+(a.mode==="guided"?'<details class="note" open><summary>Beginner briefing</summary><p>'+w.learn+'</p></details>':'')+'<h3 id="question">'+step[0]+'</h3>'+(!unlocked?'<p id="decision-blocker" class="muted">'+(learning?'Start the practical when you are ready to make decisions.':!evidenceReady?'Inspect a station to unlock your first decision.':'Watch the inlet reading until the alarm triggers.')+'</p>':'')+'<div class="actions" role="group" aria-labelledby="question">'+step[1].map((o,i)=>'<button data-choice="'+i+'" '+(answered||!unlocked?"disabled":"")+'>'+o+(answered&&i===answer?" ✓ Selected":"")+'</button>').join("")+'</div>'+(answered?(a.mode==="guided"?'<div class="note '+(answer===step[2]?"":"warn")+'" role="status">'+(answer===step[2]?"Correct. ":"Review this decision. ")+step[4]+'</div>':'<p role="status">Decision recorded.</p>')+'<button class="primary" id="next">'+(a.index===lesson.steps.length-1?"See feedback":"Next decision")+'</button>':'')+'') )+'</section></div><div id="game-toast" class="game-toast" role="status" hidden></div>'+(talking&&!examining?dialogue(a,w):'')+(rackOpen&&!examining&&!talking?rackPopup(a):'');
- if(a.world==="law")layoutLaw(a,w,lesson);
+ if(a.world==="law")layoutLaw(a,w,lesson,draft);
  if(worldArrival?.owner===a){
   app.querySelector(".lesson,.law-console")?.setAttribute("inert","");
-  app.insertAdjacentHTML("beforeend",'<div id="world-loading" role="status"><div><progress aria-label="Loading data hall"></progress><strong>Loading '+escapeHtml(w.name)+'</strong><p>Preparing the 3D scene...</p></div></div>');
+  app.insertAdjacentHTML("beforeend",'<div id="world-loading" role="status"><div><progress aria-label="Loading world"></progress><strong>Loading '+escapeHtml(w.name)+'</strong><p>Preparing the 3D scene...</p></div></div>');
  }
  const viewportNode=app.querySelector(".game-view");
  const dock=document.querySelector("#rack-dock"), conversation=document.querySelector(".conversation-dock");
@@ -2445,7 +2479,6 @@ document.addEventListener("click",event=>{
  if(button.id==="resume-demonstration"&&guidedDemo?.owner===db.active){followGuide=true;return;}
  if(button.id==="cancel-demonstration"){finishFacilityTour(a);return;}
  if(button.id==="enter-vr"){void enterVR();return;}
- if(button.id==="show-all-worlds"){showAllWorlds=!showAllWorlds;render();app.querySelector("#show-all-worlds")?.focus({preventScroll:true});return;}
  if(button.dataset.view){
   go(button.dataset.view);return;
  }
@@ -2525,7 +2558,7 @@ document.addEventListener("click",event=>{
   updateFullscreen();return;
  }
  if(button.id==="scene-fullscreen"){void toggleFullscreen();return;}
- if(button.dataset.courtMode){startCourt(a,button.dataset.courtMode);return;}
+ if(button.dataset.courtMode){lawTab="lesson-console";startCourt(a,button.dataset.courtMode);return;}
  if(button.id==="court-recognize"){recognizeCourt(a);return;}
  if(button.id==="court-speak"){courtListen();return;}
  if(button.id==="court-exit"&&a?.court){delete a.court;save();renderLesson();return;}
@@ -4771,5 +4804,5 @@ function useFacility(a,id){
  if(!flat)document.querySelector("#game-canvas")?.focus({preventScroll:true});
 }
 window.setInterval?.(refreshHall,250);
-render();
+if(location.hash)navigateToHash();else render();
 </script></body></html>

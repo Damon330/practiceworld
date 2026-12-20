@@ -1,0 +1,140 @@
+body.workspace-page #app{width:90%;margin-inline:auto;max-width:1190px;padding:0 0 36px}
+.workspace-page .world-hero:after,.workspace-page .entry-hero:before{display:none}
+.workspace-page #app h1{font-size:clamp(29px,3.2vw,45px);letter-spacing:-.045em;line-height:1.18;margin:0 0 9px;color:#15182e;outline:none}
+.workspace-page #app .page-hero p,.workspace-page #app .muted,.workspace-page #app p,.workspace-page #app small{color:#586079;text-shadow:none}
+.workspace-page #app :is(.page-panel,.panel,.entry-panel){background:white;border:1px solid #e1e4ee;box-shadow:0 5px 15px #19193105;color:#171832;border-radius:18px;padding:clamp(18px,2.4vw,32px)}
+.workspace-page #app .entry-panel{width:min(100%,480px)}
+.workspace-page #app :is(h2,h3,label,strong){color:#191932;letter-spacing:-.025em}
+.workspace-page #app h2{font-size:23px}
+.workspace-page #app :is(input,select,textarea){color:#242541;min-height:45px;background:#fafafe;border:1px solid #cfd4e2;border-radius:9px;font:inherit;padding:9px 13px}
+.workspace-page #app :is(button,.world-cta){display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:650;background:#efedff;color:#5139c3;border:1px solid transparent;box-shadow:none;text-shadow:none;border-radius:9px;padding:11px 16px;text-decoration:none}
+.workspace-page #app :is(.primary,.world-cta){background:#5a3ddc;color:white}
+.workspace-page #app :is(button,.world-cta):hover{background:#4127b6;color:white}
+.workspace-page #app a:not(.world-cta){color:#4e35ba}
+.workspace-page #app :is(.count-badge,.result-score){color:#4937b2;background:#eeecff}
+.workspace-page #app :is(.entry,.note,.workspace-item,.result-row){background:#f7f8fd;color:#191b34;border-color:#e2e4ee}
+.workspace-page #app .entry-panel h1{font-size:30px}
+.workspace-page #app .entry-panel .primary{width:100%;margin:10px 0}
+.workspace-page .workspace-split form{gap:12px}
+body:has(.reference-console)>header.pw-header{display:none}
+body:has(.law-console){background:#101321}
+.law-console.reference-console{--dc-accent:#efbc78;--dc-edge:#33394b;--dc-panel:#1e2232;--dc-bg:#121624;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);font-family:Practice,Arial,sans-serif;background:#10131e;color:#f7f8ff;letter-spacing:0}
+.law-console.reference-console .dc-titlebar{min-height:62px;border:0;border-bottom:1px solid #303648;box-shadow:none;background:#191d2c;gap:18px;padding:0 24px}
+.law-console .dc-titlebar:before,.law-console .dc-titlebar:after{display:none}
+.law-console.reference-console .dc-titlebar h1{font-size:19px;letter-spacing:-.025em;color:#fff;font-weight:700;outline:none}
+.law-console.reference-console .dc-titlebar .pw-exit{display:flex;align-items:center;gap:6px;width:auto;height:auto;font-size:15px;border-radius:8px;background:#282e40;color:#f2efff;padding:9px 13px 9px 8px}
+.law-console .pw-exit svg{transform:rotate(180deg);width:17px}
+.law-view{display:flex;gap:9px;margin-left:auto}
+.law-console .law-view button{display:flex;align-items:center;gap:7px;border:1px solid #42485d;font-size:14px;border-radius:8px;padding:8px 12px}
+.law-console .law-view svg{width:18px}
+.law-console.reference-console .dc-workspace{grid-template-columns:minmax(0,1fr) clamp(340px,30vw,427px);padding:0 19px 16px;gap:14px 18px}
+.law-console.reference-console .advanced-toolbar{display:flex;justify-content:flex-start;align-items:center;padding:10px 0;min-height:0;border:0;border-bottom:1px solid #2c3143;gap:6px;background:none;box-shadow:none}
+.law-console.reference-console .advanced-toolbar>button{display:inline-flex;padding:9px 16px;min-height:40px;gap:8px;border:0;background:none;border-radius:9px;color:#ccd0de;box-shadow:none;font-size:15px;font-weight:600;letter-spacing:0}
+.law-console.reference-console .advanced-toolbar>button:is(:hover,[aria-pressed=true]){background:#38364a;color:#ffda9d}
+.law-console.reference-console .advanced-toolbar svg{width:19px;height:19px;color:inherit}
+.law-console .dc-scene-column .dc-scene-row{margin-bottom:12px}
+.law-console.reference-console :is(.advanced-next-step,.advanced-location){background:#1e2333;color:#eff2ff;border:1px solid #33394b;box-shadow:none;font-size:14px;border-radius:10px}
+.law-console.reference-console .advanced-location strong{background:none;color:#ebd3b1;padding:0}
+.law-console.reference-console :is(.game-view,.scene-wrap,#game-help){background:#191d2b;box-shadow:none;color:#ced4e4;border-color:#34394c}
+.law-console.reference-console .dc-sidebar{gap:12px;scrollbar-color:#494e64 transparent;scrollbar-gutter:auto}
+.law-console.reference-console .dc-sidebar>:is(.dc-card,#lesson-console,.law-dialogue){flex:none;min-height:0;background:#1c2131;border:1px solid #30374b;box-shadow:none;border-radius:14px;color:#f6f7ff}
+.law-console .dc-sidebar>.dc-card>summary{border:0;border-bottom:1px solid #30384a;background:#23293a;box-shadow:none;padding:15px 18px;font-size:16px}
+.law-console .dc-sidebar .dc-card summary svg,.law-console.reference-console .dc-sidebar svg{color:#f6c989}
+.law-console .dc-sidebar .dc-card summary{box-shadow:none;background:#23293a;border-color:#373f55}
+.law-console .dc-sidebar :is(.note,.dc-guide-summary,.transcript,.tour-panel){background:#161b2a;border-color:#363e51;box-shadow:none;color:#e6e9f5}
+.law-console .dc-sidebar .dc-card-body{padding:16px}
+.law-console .dc-sidebar button:not(:disabled):hover,.law-console .law-view button:hover,.law-console .dc-titlebar .pw-exit:hover{background:#353c53}
+.law-console .dc-sidebar :is(button,.dc-comms-actions button,#lesson-console button){color:#f7f7fe;border:1px solid #444e65;background:#292f42;box-shadow:none;font-size:14px;min-height:40px}
+.law-console .dc-sidebar #trial-panel{padding:16px 18px;background:none;color:#f4f5fd}
+.law-console #trial-panel :is(small,strong){color:#c7ccdf}
+.law-console #trial-panel small{font-size:13px}
+.law-console #trial-panel .trial-setup>h3{display:none}
+.law-console #trial-panel :is(label,.trial-setup){gap:7px}
+.law-console #trial-panel .trial-setup{gap:13px}
+.law-console .case-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.law-console #trial-panel :is(select,textarea,input[type=file]),.law-console .dc-sidebar :is(textarea,input[type=text],input[name=message]){background:#111624;color:#fff;border-color:#444d61;padding:9px 10px}
+.law-console #trial-panel .case-upload summary{padding:8px 10px;border-radius:7px;font-size:14px;color:#efd1a7}
+.law-console #trial-panel .case-upload[open] label{margin-top:8px}
+.law-console #trial-panel .trial-check{font-size:13px;color:#e1e5f4}
+.law-console #trial-panel .trial-check input{margin:2px 0}
+.law-console .dc-sidebar :is(#trial-panel .trial-main,#lesson-console .primary){min-height:44px;background:#efc484;color:#241e1a;font-weight:750}
+.law-console #trial-panel .trial-main:not(:disabled):hover{background:#ffe2aa}
+.law-console #trial-panel #case-clear{background:transparent;border:0;color:#c5cbe0}
+.law-console .dc-sidebar #lesson-console [data-restart]{order:10}
+.law-console .dc-sidebar .law-dialogue{position:static;width:100%;max-height:none}
+.law-console .dc-sidebar .law-dialogue .transcript{max-height:200px;overflow:auto}
+.law-console #trial-panel [role=status]:not(:empty){color:#f8d7a0}
+@media(max-width:1000px) and (min-width:801px){
+.law-console.reference-console .dc-workspace{grid-template-columns:minmax(0,1fr) 315px;padding:0 10px 12px;gap:10px}
+.law-console.reference-console .advanced-toolbar>button{font-size:14px;padding:8px 12px}
+.law-console .dc-scene-row .advanced-location{display:none}
+.law-console .dc-scene-column .dc-scene-row{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+.law-console.reference-console .dc-titlebar{min-height:53px;gap:10px;padding:0 10px}
+.law-console.reference-console .dc-titlebar .pw-exit{font-size:13px;min-height:37px;gap:1px;padding:5px 8px 5px 4px}
+.law-console.reference-console .dc-titlebar h1{font-size:16px;min-width:0}
+.law-console .law-view{gap:6px}.law-console .law-view button{width:39px;height:39px;justify-content:center;padding:0}
+.law-view button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.law-console.reference-console .dc-workspace{grid-template-columns:minmax(0,1fr);padding:10px;gap:9px;grid-template-rows:auto auto minmax(0,1fr)}
+.law-console.reference-console .dc-scene-column{grid-row:1}
+.law-console .dc-scene-column .dc-scene-row{display:none}
+.law-console.reference-console .advanced-toolbar{grid-row:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 0 8px;gap:2px}
+.law-console.reference-console .advanced-toolbar>button{flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(10px,2.9vw,13px);padding:7px 0;min-height:50px;width:100%}
+.law-console.reference-console .dc-sidebar{display:flex;flex-direction:column;grid-row:3;padding:0;min-width:0}
+.law-console .dc-scene-column .scene-wrap>.game-view{height:clamp(170px,29dvh,320px);aspect-ratio:auto}
+.law-console #trial-panel :is(select,textarea,input){font-size:16px}
+.law-console #trial-panel .trial-check{font-size:14px}
+.law-console .dc-sidebar #trial-panel{padding:14px}
+.law-console #game-help{display:none}
+.law-console .dc-sidebar .dc-card-body{padding:12px}
+}
+@media(max-width:800px) and (max-height:679px){
+.law-console.reference-console .dc-workspace{grid-template-rows:auto auto auto}
+.law-console.reference-console .dc-sidebar{overflow:visible;max-height:none}
+}
+
+.pw-header nav a {text-decoration:none}
+.law-console .dc-sidebar .dc-card details:not([open])>summary:after{transform:rotate(135deg)}
+.law-console .dc-sidebar .dc-card details[open]>summary:after{transform:rotate(-45deg)}
+.law-console .advanced-location strong{box-shadow:none;border:none}
+.law-console .dc-sidebar .dc-card-body .row{gap:8px}
+.law-console .dc-sidebar .dc-guide-shortcuts{gap:8px}
+.law-console .dc-sidebar :is(#law-tour,#law-discussion,.dc-communication) button{padding:9px 12px;line-height:1.3;text-align:left}
+.law-console .dc-sidebar #law-tour button{width:100%}
+.law-console .dc-sidebar #law-tour button:after{content:"›";float:right;color:#f7cf98}
+.law-console #trial-panel .case-options label{min-width:0}
+.law-console .law-view button[disabled]{opacity:.6}
+.advanced-stage .dc-rail button{height:auto;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.advanced-stage .dc-rail button:after{content:attr(aria-label);font-size:10px;line-height:1.1;font-weight:600}
+.advanced-stage .dc-rail button[data-dc-settings]:after{content:"View"}
+.advanced-stage .dc-rail button[data-dc-tab=lab]:after{content:"Lab"}
+.advanced-stage .advanced-toolbar>button[data-view=worlds],.advanced-stage .advanced-toolbar #advanced-voice-preview{display:none}
+@media(max-width:800px){
+ .law-console.reference-console .advanced-toolbar>button span{font-size:clamp(10px,2.85vw,13px)!important;line-height:1.2}
+ .law-console.reference-console .advanced-toolbar>button{padding:7px 0;letter-spacing:-.01em;min-width:0}
+ .advanced-stage .dc-rail button{padding:3px 0;min-width:40px}
+ .advanced-stage .dc-rail button:after{font-size:10px}
+ .advanced-stage .advanced-toolbar #advanced-speak{display:none}
+ .advanced-stage.reference-console .advanced-toolbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+ .advanced-stage.reference-console .advanced-toolbar>button{padding:4px;justify-content:center;min-height:38px;border:1px solid #29485c;border-radius:7px;background:#102836;gap:5px}
+ .advanced-stage.reference-console .advanced-toolbar>button span{font-size:12px}
+ .advanced-stage .advanced-view-settings{position:absolute;right:2px;top:0;z-index:10}
+ .advanced-stage .advanced-view-settings>summary{width:0;height:0;overflow:hidden;visibility:hidden}
+ .advanced-stage #advanced-help{display:none}
+ .advanced-stage.reference-console .controls{justify-content:center;background:none;padding:2px 0;gap:4px}
+ .advanced-stage.reference-console .controls button{flex:1 1 21%;min-height:36px;padding:4px}
+}
+@media(pointer:coarse),(max-width:800px){
+ #app .law-console .game-view .touch-hud-host{display:block;position:absolute;inset:auto 8px 8px;z-index:5;pointer-events:none}
+ #app .law-console .game-view .touch-hud{background:none;padding:0}
+ #app .law-console .game-view .touch-hud :is(.rotate-hint,.touch-look){display:none}
+ #app .law-console .touch-actions{display:flex;justify-content:space-between;align-items:end}
+ #app .law-console .touch-actions[hidden]{display:none}
+ #app .law-console .move-pad{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:4px}
+ #app .law-console .move-pad button,#app .law-console .touch-interact button{background:#101625bd;color:white;min-height:40px;border:1px solid #ffffff57;pointer-events:auto;border-radius:10px;touch-action:none;user-select:none;box-shadow:none;font-size:18px}
+ #app .law-console .touch-interact button{padding:8px 12px;font-size:13px}
+ #app .law-console .move-pad button:active{background:#4c3dc4}
+}
+@media(max-width:520px){.advanced-stage .dc-rail{justify-content:space-evenly}.advanced-stage .dc-rail button{min-width:52px}}
+@media(max-width:360px){.advanced-stage.reference-console .advanced-toolbar>button svg{display:none}.law-console .law-view{gap:3px}.law-console.reference-console .dc-titlebar{gap:6px}}
