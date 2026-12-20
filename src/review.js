@@ -7,14 +7,14 @@ export function showReview(course, lesson, enter, back) {
   const { session, result } = lesson;
   const target = course && next(course);
   page(
-    `<section class="stack"><span class="script">Lesson complete!</span><h1>${esc(lesson.title || session.title || session.topic)}</h1>
-    ${course ? progress(course) : ''}
+    `<section class="finished-lesson"><div class="box overview"><img src="/ada.svg" class="portrait" alt="Ada"><div><span class="script">Lesson complete!</span><h1>${esc(lesson.title || session.title || session.topic)}</h1><p>${esc(lesson.goal || session.steps.map((s) => s.title).join(' · '))}</p></div>
+    ${course ? progress(course) : ''}</div>
     <div class="actions"><button class="primary" id="next">${target ? 'Next lesson · ' + esc(target.title) : course ? 'Back to plan' : 'New quick lesson'}</button>
     <button id="review">Review board</button>${target ? '<button id="return">Back to plan</button>' : ''}</div>
-    <section class="box stack" style="background:#e6edde"><strong>Check question</strong><h3>${esc(result.question)}</h3>
+    <section class="box stack check-result"><strong>Check question</strong><h3>${esc(result.question)}</h3>
     <p>You said “${esc(result.answer)}” · ${result.correct ? 'Correct' : 'Worth revisiting'}</p><p>Ada — ${esc(result.feedback)}</p></section>
-    <h2>Review board</h2>
-    <div class="grid">${session.steps.map((s, i) => '<button class="review-card stack"><div class="dots preview"></div><b>' + icon('play') + ' ' + (i + 1) + '. ' + esc(s.title) + '</b></button>').join('')}</div></section>`,
+    <section class="box playback"><h2>Review board</h2>
+    <div class="grid">${session.steps.map((s, i) => '<button class="review-card stack"><div class="dots preview"></div><b>' + icon('play') + ' ' + (i + 1) + '. ' + esc(s.title) + '</b></button>').join('')}</div></section></section>`,
     back,
   );
   if (course) $('back').lastChild.textContent = 'Back to plan';

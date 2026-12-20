@@ -3,20 +3,19 @@ import { readFiles, sample, sections } from './material.js';
 import { list, save, remove } from './storage.js';
 
 const root = $('pages');
-const svg = (paths) =>
-  '<svg viewBox="0 0 80 80" fill="none" stroke="#34382f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  paths +
-  '</svg>';
-const book = svg(
-  '<path fill="#6b9078" d="M6 17Q21 12 39 24Q54 11 74 16L73 63Q56 60 40 69Q25 60 6 63Z"/><path fill="#fff9e9" d="M10 11Q27 8 40 21Q55 8 70 10L69 57Q54 56 40 65Q23 54 11 57Z"/><path d="M40 21V65M17 22l15 5m-15 4 14 4m17-8q9-5 15-5m-14 13 14-5"/><path fill="#d4784d" d="M50 15l1 26 5-6 5 4-2-27Z"/>',
+
+const logo =
+  '<svg viewBox="0 0 36 36" fill="none" stroke="#17191e" stroke-width="2.4" stroke-linecap="round"><rect x="2" y="4" width="32" height="24" rx="5"/><path d="M12 32h12"/><path stroke="#326bff" d="m9 21 5-5 5 2 7-7"/><circle cx="27" cy="10" r="2.5" fill="#ff7e38" stroke="none"/></svg>';
+const covers = [
+  '<path stroke="#326bff" d="M56 90V60m30 30V34m30 56V70m30 20V45"/><path d="M186 60h42l-11-10m11 10-11 10"/>',
+  '<ellipse cx="140" cy="62" rx="51" ry="36" stroke="#10bf90"/><circle cx="131" cy="58" r="12"/>',
+  '<path stroke="#ff7d39" d="m30 100 60-30 50 14 60-52 50 11"/><path d="M30 100H250"/>',
+].map(
+  (path) =>
+    '<svg viewBox="0 0 280 130" fill="none" stroke="#17191e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">' +
+    path +
+    '</svg>',
 );
-const notes = svg(
-  '<path fill="#f3be62" d="M13 15L60 7l8 52-43 11Z"/><path fill="#fffaf1" d="M19 10l45 4-3 55-46-4Z"/><path d="M28 6l-1 10m11-9-1 10m12-9-1 10m10-9-1 10M25 28l3 4 6-8m-10 16 3 4 6-8M23 52l3 4 6-8m7-18 17 1m-18 11 14 1m-15 11 12 1"/>',
-);
-const board = svg(
-  '<path fill="#d3a477" d="M8 14l63-2 1 43-63 2Z"/><path fill="#fffaf0" d="M13 19l53-2 1 33-53 2Z"/><path d="M27 57l-8 14m33-15 9 14M37 13l1-7M21 41l12-11 10 8 15-14m-10 1 10-1-1 9" /><path stroke="#c46643" d="M16 8l-4-5m-3 8-6-1m70 51 4 4"/>',
-);
-const covers = [book, notes, board];
 const button = (id, label, symbol, cls = '') =>
   '<button class="' + cls + '" id="' + id + '">' + (symbol ? icon(symbol) : '') + label + '</button>';
 function page(content, back) {
@@ -26,7 +25,7 @@ function page(content, back) {
     '<header class="site">' +
     (back
       ? button('back', 'My courses', 'arrow-left', 'plain')
-      : '<button class="brand plain" id="back">' + book + 'Avatar Tutor</button>') +
+      : '<button class="brand plain" id="back">' + logo + 'Avatar Tutor</button>') +
     '<small>' +
     icon('monitor') +
     'Saved in this browser</small></header><main class="wrap">' +
@@ -56,7 +55,7 @@ export function init(open) {
 const actions =
   '<div class="actions">' +
   button('upload', 'Upload a course', 'upload', 'primary') +
-  button('quick', 'Quick lesson', 'audio-lines') +
+  button('quick', 'Quick lesson', 'zap') +
   '</div>';
 export async function home() {
   let courses = [];
@@ -68,22 +67,23 @@ export async function home() {
   if (!courses.length) {
     page(`<section class="hero"><div>
       <div class="script">Hi, I’m Ada!</div>
-      <h1>Your notes,<br><span>brought to life<svg viewBox="0 0 430 22" fill="none"><path d="M4 15Q170 -4 425 11Q255 6 115 18" stroke="#e6ad50" stroke-width="5" stroke-linecap="round"/></svg></span>.</h1>
-      <p>Upload your course and I’ll teach it out loud, drawing on the whiteboard as we go. Just speak up whenever you have a question.</p>
-      ${actions}<small>PDF, Word, PowerPoint or text · No account needed</small></div>
-      <img src="/study.svg" alt="A steaming mug resting on a stack of books"></section>
-      <div class="how">How it works</div>
+      <h1>Give me your course. I’ll teach it on a <span>whiteboard</span>.</h1>
+      <p>Upload your notes or slides. I’ll split them into lessons, then talk you through each one while I draw — and you can interrupt me any time.</p>
+      ${actions}<small>PDF, Word, text or PowerPoint · no account needed · saved in this browser</small></div>
+      <div class="demo dots" role="img" aria-label="Ada turns your file into lessons">
+        <img src="/study.svg" alt=""><b>your file</b><b>Ada plans</b><b>lessons</b>
+        <img class="portrait" src="/ada.svg" alt="Ada">
+      </div></section>
       <section class="grid">${[
-        ['Bring your material', 'Upload notes, slides or a whole textbook.'],
-        ['Make a plan', 'Edit the lessons Ada creates for you.'],
-        ['Learn with Ada', 'Follow the board and ask questions by voice.'],
+        ['Upload your course', 'Drop in a PDF, Word doc, text file or slides.'],
+        ['Check the plan', 'Rename, reorder or add lessons before you start.'],
+        ['Learn at the whiteboard', 'Ada draws and explains, step by step. Ask her anything.'],
       ]
         .map(
           ([title, text], i) =>
-            '<article class="box guide"><span class="script">0' +
+            '<article class="box guide"><span class="script">' +
             (i + 1) +
             '</span>' +
-            covers[i] +
             '<h3>' +
             title +
             '</h3><p>' +
@@ -99,7 +99,7 @@ export async function home() {
         courses
           .map(
             (c, i) => `
-      <article class="box course stack"><div class="cover dots">${covers[i % 3]}</div>
+      <article class="box course stack"><div class="cover dots"><small>${esc(c.sources[0].name.split('.').pop().toUpperCase())}</small>${covers[i % 3]}</div>
       <h3>${esc(c.title)}</h3>${progress(c)}
       <small>${c.lessons.length} lessons · Last opened ${new Date(c.updated).toLocaleDateString()}</small>
       <div class="actions">${button('open' + i, done(c) === c.lessons.length ? 'Review plan' : next(c)?.session || done(c) ? 'Continue' : 'Start course', 'arrow-right', 'primary')}${button('rename' + i, 'Rename', null, 'plain')}${button('delete' + i, 'Delete', null, 'plain')}</div></article>`,
@@ -251,12 +251,15 @@ export function plan(c) {
     <div class="box stack" id="lessons"><div class="flex between"><span class="script">${lessons.length} lessons · ${lessons.reduce((n, l) => n + l.minutes, 0)} min</span><div class="actions">${button('regen', 'Regenerate', 'refresh-cw')}${button('add', 'Add lesson', 'plus')}</div></div>
     ${lessons
       .map(
-        (l, i) => `<div class="row" data-index="${i}" draggable="true">${icon('grip-vertical')}<b>${i + 1}</b>
-    <div class="topic"><strong>${esc(l.title)}</strong><small>${esc(l.goal)}</small><small>${l.minutes} min · ${l.result ? '✓ Done' : l.session ? 'In progress' : 'Not started'}</small></div>
+        (
+          l,
+          i,
+        ) => `<div class="row ${l.result ? 'finished' : l.session ? 'current' : ''}" data-index="${i}" draggable="true">${icon('grip-vertical')}<b>${i + 1}</b>
+    <div class="topic"><strong>${esc(l.title)}</strong><small>${esc(l.goal)}</small></div><small>${l.minutes} min</small><small class="state">${l.result ? '✓ Done' : l.session ? 'In progress' : 'Not started'}</small>
     <div class="actions">${['arrow-up', 'arrow-down', 'pencil', 'trash-2'].map((name, j) => '<button class="plain" aria-label="' + ['Move up', 'Move down', 'Edit lesson', 'Delete lesson'][j] + '" ' + ((!j && !i) || (j === 1 && i === lessons.length - 1) ? 'disabled' : '') + '>' + icon(name) + '</button>').join('')}<button>${l.result ? 'Review' : l.session ? 'Resume' : 'Start'}</button></div></div>`,
       )
       .join('')}</div></section>
-    <aside class="box dots stack"><span class="script">${target ? 'Ready when you are!' : lessons.length ? 'Course complete!' : 'Add your first lesson'}</span>${progress(c)}
+    <aside class="box dots stack"><div class="flex"><img class="portrait" src="/ada.svg" alt="Ada"><span class="script">${target ? 'Ready when you are!' : lessons.length ? 'Course complete!' : 'Add your first lesson'}</span></div>${progress(c)}
     ${target ? button('continue', done(c) || target.session ? 'Continue · Lesson ' + (lessons.indexOf(target) + 1) : 'Start course', 'play', 'primary') + '<p>' + esc(target.title) + '</p>' : ''}
     <small>Drag lessons or use the arrows to change their order.</small></aside></div>`,
     home,

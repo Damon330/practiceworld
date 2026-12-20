@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#faf6ed" />
+    <meta name="theme-color" content="#f4f5f9" />
     <title>Avatar Tutor</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
@@ -41,6 +41,7 @@
           <div id="board-loading" hidden role="status">
             <span class="spinner"></span><span id="board-loading-text"></span>
           </div>
+          <button id="play-media" class="primary" hidden>Play Ada’s video and sound</button>
           <div class="captions" aria-live="polite">
             <small id="you-said"></small>
             <div id="caption"></div>
@@ -52,6 +53,11 @@
             <button id="clear-btn">Clear</button
             ><button id="panel-close" aria-label="Close notes"><i data-lucide="x"></i></button>
           </header>
+          <div id="tabs" aria-label="Filter lesson materials">
+            <button data-kind="note" aria-pressed="true">Notes</button>
+            <button data-kind="code" aria-pressed="false">Code</button>
+            <button data-kind="visual" aria-pressed="false">Visuals</button>
+          </div>
           <div id="board" class="cards">
             <p id="board-empty-cards">Notes, code and diagrams from Ada will appear here.</p>
           </div>
@@ -59,7 +65,7 @@
       </main>
       <footer class="dock">
         <button id="mic-btn" aria-label="Mute microphone" disabled><i data-lucide="mic"></i></button>
-        <div id="status"><b>Ready</b></div>
+        <div id="status" role="status"><b>Ready</b></div>
         <button id="pause" disabled><i data-lucide="pause"></i>Pause</button>
         <button id="cc" aria-label="Show captions" aria-pressed="true" title="Captions">
           <i data-lucide="captions"></i>
@@ -75,7 +81,9 @@
         role="group"
         aria-label="Ada. Drag or use arrow keys to move. Use plus and minus to resize."
       >
-        <div class="face"><video id="avatar-video" autoplay playsinline muted></video><span>Ada</span></div>
+        <div class="face">
+          <video id="avatar-video" autoplay playsinline muted></video><img src="/ada.svg" alt="Ada" />
+        </div>
         <button id="resize" aria-label="Resize Ada with arrow keys or drag" title="Drag to resize Ada">
           <i data-lucide="move-diagonal-2"></i>
         </button>

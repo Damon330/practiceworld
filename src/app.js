@@ -69,13 +69,30 @@ function setPanel(open) {
     ui.panelCount.hidden = true;
   }
 }
+function selectCards(category) {
+  for (const tab of $('tabs').children)
+    tab.setAttribute('aria-pressed', String(category === tab.dataset.kind));
+  let count = 0;
+  for (const card of ui.board.querySelectorAll('.card')) {
+    card.hidden = category !== card.dataset.kind;
+    if (!card.hidden) count++;
+  }
+  ui.cardsEmpty.hidden = !!count;
+  ui.cardsEmpty.textContent = {
+    note: 'Ada’s lesson notes will appear here.',
+    code: 'Ask Ada for a code example.',
+    visual: 'Ask Ada to show a diagram or animation.',
+  }[category];
+}
+for (const tab of $('tabs').children) tab.onclick = () => selectCards(tab.dataset.kind);
 function addCard(kind, title) {
-  ui.cardsEmpty.hidden = true;
   const card = document.createElement('article');
   card.className = `card card-${kind}`;
   card.innerHTML = `<header><span class="tag">${{ note: 'Note', code: 'Code', animation: 'Animation', diagram: 'Diagram' }[kind]}</span><h3></h3><div class="actions"></div></header><div class="body"></div>`;
   card.querySelector('h3').textContent = title || '';
+  card.dataset.kind = ['note', 'code'].includes(kind) ? kind : 'visual';
   ui.board.appendChild(card);
+  selectCards(card.dataset.kind);
   if (ui.app.dataset.panel !== 'open') {
     if (innerWidth > 900) setPanel(true);
     else {
@@ -166,7 +183,7 @@ async function createVisual({ kind, title, request }) {
 
 function clearCards() {
   ui.board.querySelectorAll('.card').forEach((c) => c.remove());
-  ui.cardsEmpty.hidden = false;
+  selectCards('note');
 }
 
 // ---------- Whiteboard lessons ----------
@@ -377,6 +394,7 @@ function stop(reason) {
   } catch {}
   agent = mic = unbind = null;
   old?.close().catch(() => {});
+  $('play-media').hidden = true;
   ui.video.srcObject = ui.audio.srcObject = null;
   ui.ada.dataset.live = ui.ada.dataset.speaking = 'false';
   listening = paused = muted = false;
@@ -388,6 +406,42 @@ function timer() {
   ui.timer.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') + ' left';
   if (!seconds) stop('Session time is up');
 }
+function connectionFailure(heading, detail) {
+  stop(heading);
+  $('intro').textContent = 'Let’s try again';
+  $('hint').textContent = detail;
+  $('mic-tip').textContent = '';
+  ui.start.textContent = 'Try again';
+}
+
+function sessionProblem(status, message) {
+  if (/missing/i.test(message))
+    return 'This server needs the avatar and voice settings. Open the configured local preview or check the server settings.';
+  if (/401|unauthorized/i.test(message))
+    return 'The avatar or voice service rejected the server credentials.';
+  if (/concurrent|already active|simultaneous/i.test(message))
+    return 'Close the other lesson first. Wait a moment for Ada to disconnect, then retry.';
+  if (/quota|credits|balance|monthly/i.test(message))
+    return 'The avatar service reports that its usage allowance has run out.';
+  if (/403|persona/i.test(message))
+    return 'The avatar service denied access. Check that this avatar is available on your plan.';
+  if (/429|503|capacity/i.test(message))
+    return 'The avatar service is busy. Close any other lesson, wait a minute and try again.';
+  return 'Could not start an avatar session (HTTP ' + status + '). Check your connection and retry.';
+}
+
+async function playMedia() {
+  const owner = connection;
+  if (!owner) return;
+  try {
+    await Promise.all([ui.video, ui.audio].filter((el) => el.srcObject).map((el) => el.play()));
+    if (connection === owner) $('play-media').hidden = true;
+  } catch {
+    if (connection === owner) showError('Allow video and sound for this site, then tap Play again.');
+  }
+}
+$('play-media').onclick = playMedia;
+
 async function start() {
   if (starting || client) return;
   starting = true;
@@ -401,13 +455,39 @@ async function start() {
     ui.start.textContent = msg;
     setStatus(msg, 'busy');
   };
-  let slow, timeout;
+  let slow,
+    timeout,
+    phase = 'access';
+  const fail = (title, detail) => {
+    if (!signal.aborted) connectionFailure(title, detail);
+  };
+  const fallback = () => {
+    if (!signal.aborted) $('play-media').hidden = false;
+  };
+  const videoReady = () => {
+    if (!signal.aborted && ui.video.videoWidth && ui.video.readyState >= 2) {
+      ui.ada.dataset.live = 'true';
+    }
+  };
   try {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      return fail(
+        'Microphone unavailable',
+        'Open this page in Chrome or Edge over HTTPS, or use localhost on the computer running the app.',
+      );
+    }
+    ui.video.muted = true;
+    ui.video.playsInline = true;
+    ui.video.addEventListener('playing', videoReady, { signal });
+    ui.video.addEventListener('loadeddata', videoReady, { signal });
     info('Getting ready…');
     const access = await post('/api/access', {}, signal);
     if (!access.ok) throw Error('Cannot unlock lessons. Please retry.');
     signal.throwIfAborted();
+    phase = 'microphone';
     info('Allow microphone');
+    $('mic-tip').textContent =
+      'Choose Allow in the browser microphone prompt. If it’s hidden, check the site controls beside the address bar.';
     const input = await startMicrophone((pcm) => {
       if (signal.aborted) return;
       if (!muted && !paused) agent?.sendAudio(pcm);
@@ -418,7 +498,8 @@ async function start() {
       return;
     }
     mic = input;
-    info('Connecting…');
+    phase = 'session';
+    info('Starting Ada…');
     $('mic-tip').textContent = 'Getting Ada’s video and voice ready. This can take up to 30 seconds.';
     slow = setTimeout(() => {
       if (!signal.aborted)
@@ -426,16 +507,16 @@ async function start() {
           'Still connecting. You can cancel and try again if your connection is slow.';
     }, 15000);
     timeout = setTimeout(() => {
-      if (!signal.aborted) stop('Connection timed out');
+      fail(
+        'Connection timed out',
+        'Ada’s ' + phase + ' didn’t connect. Check your internet connection and retry.',
+      );
     }, 90000);
     const { r, data: s } = await api('/api/session', {}, signal);
     signal.throwIfAborted();
-    if (!r.ok)
-      throw Error(
-        r.status === 500
-          ? 'Live lessons are unavailable on this server.'
-          : 'Ada couldn’t connect. Check for another active lesson or try again later.',
-      );
+    if (!r.ok) return fail('Couldn’t start Ada', sessionProblem(r.status, s.error || ''));
+    phase = 'video';
+    info('Connecting video…');
     limit = Math.min(Number(s.maxMinutes) || 10, 5) * 60000;
     startedAt = Date.now();
     client = createClient({
@@ -445,18 +526,23 @@ async function start() {
       onVideoTrack: (track) => {
         if (signal.aborted) return;
         ui.video.srcObject = new MediaStream([track]);
-        ui.video.play().catch(() => {});
-        ui.ada.dataset.live = 'true';
+        ui.video.play().then(videoReady).catch(fallback);
+        track.addEventListener(
+          'ended',
+          () => {
+            if (ui.video.srcObject?.getVideoTracks()[0] === track)
+              fail('Video disconnected', 'Ada’s camera stream ended. Reconnect to continue.');
+          },
+          { signal },
+        );
       },
       onAudioTrack: (track) => {
         if (signal.aborted) return;
         ui.audio.srcObject = new MediaStream([track]);
-        ui.audio.play().catch(() => {
-          if (!signal.aborted) showError('Allow sound in your browser and restart the lesson.');
-        });
+        ui.audio.play().catch(fallback);
       },
       onAgentStateChange: (state) => {
-        if (signal.aborted || paused) return;
+        if (signal.aborted || paused || starting) return;
         const speaking = state === 'speaking';
         ui.ada.dataset.speaking = String(speaking);
         setStatus(
@@ -465,10 +551,18 @@ async function start() {
         );
       },
       onClose: () => {
-        if (!signal.aborted) stop('Session ended');
+        if (starting)
+          fail(
+            'Video unavailable',
+            'Could not join the avatar room. Check whether your network allows video calls.',
+          );
+        else if (!signal.aborted) stop('Session ended');
       },
       onError: () => {
-        if (!signal.aborted) stop('Video connection lost');
+        fail(
+          'Video connection lost',
+          'The avatar connection failed. Check your internet connection and retry.',
+        );
       },
     });
     agent = s.openai.mode === 'live' ? new LiveTutorAgent(handleTool) : new TutorAgent(handleTool);
@@ -488,10 +582,12 @@ async function start() {
       if (!signal.aborted) showError('Voice connection interrupted. Try again if Ada stops responding.');
     });
     agent.on('closed', () => {
-      if (!signal.aborted) stop('Voice session ended');
+      if (!signal.aborted && !starting) stop('Voice session ended');
     });
     await client.connect();
     signal.throwIfAborted();
+    phase = 'voice';
+    info('Connecting voice…');
     await agent.connect({
       token: s.openai.token,
       model: s.openai.model,
@@ -501,6 +597,14 @@ async function start() {
       course: !!(course || lesson.session),
     });
     signal.throwIfAborted();
+    const videoTimeout = setTimeout(() => {
+      if (ui.ada.dataset.live !== 'true')
+        fail(
+          'Video didn’t start',
+          'Your browser received no playable video from Ada. Allow media playback and check that your network supports video calls.',
+        );
+    }, 25000);
+    signal.addEventListener('abort', () => clearTimeout(videoTimeout), { once: true });
     ui.start.hidden = true;
     ui.stop.textContent = 'End lesson';
     ui.stop.hidden = false;
@@ -518,11 +622,29 @@ async function start() {
     }
   } catch (e) {
     if (signal.aborted) return;
-    const blocked = /Permission|NotAllowed|microphone|NotFound/i.test(e.name + e.message);
-    stop(blocked ? 'Microphone needed' : 'Couldn’t connect');
-    $('hint').textContent = blocked
-      ? 'Check your microphone, allow access in your browser’s site settings and try again.'
-      : e.message;
+    if (phase === 'microphone') {
+      const reason =
+        e.name === 'NotFoundError'
+          ? 'No microphone was detected. Connect one and try again.'
+          : e.name === 'NotReadableError'
+            ? 'Another app may be using your microphone. Close it and try again.'
+            : 'Allow microphone access in the site settings beside the address bar and in your device privacy settings.';
+      fail('Microphone needed', reason);
+    } else if (phase === 'voice') {
+      fail('Voice couldn’t connect', 'The voice service did not start. Check your network and retry.');
+    } else if (phase === 'video') {
+      fail(
+        'Video couldn’t connect',
+        'Check your internet connection and allow video playback for this site.',
+      );
+    } else {
+      fail(
+        'Couldn’t connect',
+        /access code|access cancelled/i.test(e.message)
+          ? e.message
+          : 'Check that the tutor server is running and try again.',
+      );
+    }
   } finally {
     clearTimeout(slow);
     clearTimeout(timeout);
