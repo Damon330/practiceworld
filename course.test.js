@@ -46,6 +46,9 @@ async function request(body, modelResult, code = 'test') {
     process.env = { ...env, OPENAI_API_KEY: 'fixture', ACCESS_CODE: 'test' };
     global.fetch = async (_, options) => {
       response.input = JSON.parse(options.body);
+      // Mirror OpenAI: json_object output needs "json" in the input messages.
+      if (response.input.text?.format?.type === 'json_object' && !/json/i.test(response.input.input))
+        return Response.json({ error: { message: "input must contain the word 'json'" } }, { status: 400 });
       return Response.json({
         output: [{ content: [{ type: 'output_text', text: JSON.stringify(modelResult) }] }],
       });
